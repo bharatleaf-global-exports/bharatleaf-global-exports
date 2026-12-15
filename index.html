@@ -334,6 +334,9 @@
   .copy-note{font-size:.87rem;color:var(--muted);margin:0;text-align:center}
   .copied{color:var(--green-600);font-weight:700}
   .field .hint{font-size:.82rem;color:var(--muted)}
+  .field .req{color:#b42318;font-weight:800}
+  .field input.invalid{border-color:#b42318;outline:2px solid rgba(180,35,24,.35);outline-offset:1px}
+  .error-msg{margin:0;color:#b42318;font-weight:700;font-size:.9rem}
   .qty-chips{display:flex;flex-wrap:wrap;gap:8px}
   .qty-chips button{
     min-height:44px;padding:8px 16px;border-radius:999px;cursor:pointer;
@@ -917,9 +920,16 @@
       </div>
 
       <form id="enquiry-form" novalidate>
-        <div class="field">
-          <label for="f-name">Your name / restaurant</label>
-          <input id="f-name" type="text" placeholder="e.g. Hotel name, city" autocomplete="organization" />
+        <div class="two">
+          <div class="field">
+            <label for="f-hotel">Hotel / Restaurant name <span class="req" aria-hidden="true">*</span> <span class="hint">(required)</span></label>
+            <input id="f-hotel" type="text" placeholder="e.g. Saravana Bhavan" autocomplete="organization" required aria-required="true" aria-describedby="hotel-error" />
+            <p class="error-msg" id="hotel-error" role="alert" hidden>Please write your hotel / restaurant name</p>
+          </div>
+          <div class="field">
+            <label for="f-name">Your name <span class="hint">(optional)</span></label>
+            <input id="f-name" type="text" placeholder="e.g. Your full name" autocomplete="name" />
+          </div>
         </div>
         <div class="two">
           <div class="field">
@@ -1028,6 +1038,8 @@
 
 <script>
 (function () {
+  var hotelEl = document.getElementById('f-hotel');
+  var hotelError = document.getElementById('hotel-error');
   var nameEl = document.getElementById('f-name');
   var cityEl = document.getElementById('f-city');
   var cityExactEl = document.getElementById('f-city-exact');
@@ -1116,18 +1128,36 @@
 
   function message() {
     var est = estimate();
-    var lines = ['Hello sir, I am interested in Bharatleaf banana leaves.'];
-    if (nameEl.value.trim()) lines.push('Name / Restaurant: ' + nameEl.value.trim());
-    var shape = shapeEl.value === 'circle' ? ' (circle shape)' : '';
-    lines.push('Leaf size: ' + sizeEl.value + shape);
-    if (est.qty) lines.push('Quantity needed: ' + commas(est.qty) + (est.qty === 1 ? ' piece' : ' pieces'));
-    var delivery = cityEl.value;
-    if (cityExactEl.value.trim()) delivery += ' (' + cityExactEl.value.trim() + ')';
-    lines.push('Delivery city: ' + delivery);
+    var hotel = hotelEl.value.trim() || '[your hotel / restaurant name]';
+    var lines = [
+      'Hello Bharatleaf, I am ordering from ' + hotel + '.',
+      'Hotel / Restaurant: ' + hotel
+    ];
+    if (nameEl.value.trim()) lines.push('Name: ' + nameEl.value.trim());
+    lines.push('Delivery city / country: ' + cityEl.value);
+    if (cityExactEl.value.trim()) lines.push('Exact city / area: ' + cityExactEl.value.trim());
+    lines.push('Leaf size: ' + sizeEl.value);
+    lines.push('Shape: ' + (shapeEl.value === 'circle' ? 'Circle shape' : 'Regular leaf'));
+    if (est.qty) lines.push('Quantity: ' + commas(est.qty) + (est.qty === 1 ? ' piece' : ' pieces'));
     lines.push('Rate: ' + est.perPiece + ' per piece' + (est.perKg ? ' (' + est.perKg + ')' : ''));
-    if (est.qty) lines.push('Estimated total: ' + est.total + ' for ' + commas(est.qty) + (est.qty === 1 ? ' piece' : ' pieces'));
-    lines.push('Please confirm the final total and share sample photos for quality inspection. Thank you.');
+    if (est.qty) lines.push('Estimated total: ' + est.total);
+    lines.push('Please confirm this order. Thank you.');
     return lines.join('\n');
+  }
+
+  function requireHotel() {
+    if (hotelEl.value.trim()) {
+      hotelError.hidden = true;
+      hotelEl.classList.remove('invalid');
+      hotelEl.removeAttribute('aria-invalid');
+      return true;
+    }
+    hotelError.hidden = false;
+    hotelEl.classList.add('invalid');
+    hotelEl.setAttribute('aria-invalid', 'true');
+    hotelEl.focus();
+    hotelEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return false;
   }
 
   function render() {
@@ -1144,9 +1174,19 @@
     copyNote.classList.remove('copied');
   }
 
-  [nameEl, cityEl, cityExactEl, sizeEl, shapeEl, qtyEl].forEach(function (el) {
+  [hotelEl, nameEl, cityEl, cityExactEl, sizeEl, shapeEl, qtyEl].forEach(function (el) {
     el.addEventListener('input', render);
     el.addEventListener('change', render);
+  });
+  hotelEl.addEventListener('input', function () {
+    if (hotelEl.value.trim()) {
+      hotelError.hidden = true;
+      hotelEl.classList.remove('invalid');
+      hotelEl.removeAttribute('aria-invalid');
+    }
+  });
+  waBtn.addEventListener('click', function (event) {
+    if (!requireHotel()) event.preventDefault();
   });
   document.querySelectorAll('[data-qty]').forEach(function (btn) {
     btn.addEventListener('click', function () {
@@ -1165,6 +1205,7 @@
   });
 
   copyBtn.addEventListener('click', function () {
+    if (!requireHotel()) return;
     var text = message();
     function done() {
       copyNote.textContent = 'Copied! Now paste and send this message to Bharatleaf.';
