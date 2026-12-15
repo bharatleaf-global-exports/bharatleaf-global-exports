@@ -333,6 +333,26 @@
   .preview-label{font-size:.72rem;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
   .copy-note{font-size:.87rem;color:var(--muted);margin:0;text-align:center}
   .copied{color:var(--green-600);font-weight:700}
+  .field .hint{font-size:.82rem;color:var(--muted)}
+  .qty-chips{display:flex;flex-wrap:wrap;gap:8px}
+  .qty-chips button{
+    min-height:44px;padding:8px 16px;border-radius:999px;cursor:pointer;
+    border:1.5px solid rgba(195,154,43,.75);background:rgba(195,154,43,.09);
+    color:var(--green-900);font-weight:700;font-size:.9rem;
+  }
+  .qty-chips button:hover{background:rgba(195,154,43,.2)}
+  .qty-chips button.active{background:var(--green-800);border-color:var(--green-800);color:#fff}
+  .estimate{
+    background:linear-gradient(165deg,var(--green-900),var(--green-950));
+    border:1.5px solid rgba(231,199,102,.75);border-radius:16px;
+    padding:20px 20px 16px;color:#eef4e2;
+  }
+  .estimate-label{font-size:.72rem;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-soft);margin-bottom:8px}
+  .estimate-main{margin:0;font-size:1.14rem;font-weight:700;line-height:1.45;color:#fff}
+  .estimate-main .total{color:var(--gold-soft);white-space:nowrap}
+  .estimate-alt{margin:6px 0 0;font-weight:700;color:var(--gold-soft)}
+  .estimate-alt:empty{display:none}
+  .estimate-note{margin:10px 0 0;font-size:.86rem;color:#cfe0c4}
 
   /* ---------- Footer ---------- */
   footer{background:var(--green-950);color:#cfe0c4;padding:56px 0 40px}
@@ -897,14 +917,37 @@
       </div>
 
       <form id="enquiry-form" novalidate>
+        <div class="field">
+          <label for="f-name">Your name / restaurant</label>
+          <input id="f-name" type="text" placeholder="e.g. Hotel name, city" autocomplete="organization" />
+        </div>
         <div class="two">
           <div class="field">
-            <label for="f-name">Your name / restaurant</label>
-            <input id="f-name" type="text" placeholder="e.g. Hotel name, city" autocomplete="organization" />
+            <label for="f-city">Delivery city &amp; country</label>
+            <select id="f-city">
+              <option value="Mumbai / Navi Mumbai" selected>Mumbai / Navi Mumbai</option>
+              <option value="Pune">Pune</option>
+              <option value="Delhi NCR">Delhi NCR</option>
+              <option value="Guwahati / Assam">Guwahati / Assam</option>
+              <option value="Bengaluru">Bengaluru</option>
+              <option value="Hyderabad">Hyderabad</option>
+              <option value="Chennai">Chennai</option>
+              <option value="Kolkata">Kolkata</option>
+              <option value="Ahmedabad / Vadodara">Ahmedabad / Vadodara</option>
+              <option value="Nashik">Nashik</option>
+              <option value="Jaipur">Jaipur</option>
+              <option value="Indore">Indore</option>
+              <option value="Kochi / Kerala">Kochi / Kerala</option>
+              <option value="Patna">Patna</option>
+              <option value="Trichy / Trivandrum">Trichy / Trivandrum</option>
+              <option value="Other city in India">Other city in India</option>
+              <option value="Japan">Japan</option>
+              <option value="Dubai">Dubai</option>
+            </select>
           </div>
           <div class="field">
-            <label for="f-city">Delivery city &amp; country</label>
-            <input id="f-city" type="text" placeholder="e.g. Mumbai, India" autocomplete="address-level2" />
+            <label for="f-city-exact">Your exact city / area <span class="hint">(optional)</span></label>
+            <input id="f-city-exact" type="text" placeholder="e.g. Andheri, Mumbai" autocomplete="address-level2" />
           </div>
         </div>
         <div class="two">
@@ -925,8 +968,19 @@
           </div>
         </div>
         <div class="field">
-          <label for="f-qty">How many leaves do you need?</label>
-          <input id="f-qty" type="text" inputmode="numeric" placeholder="e.g. 500 leaves" />
+          <label for="f-qty">How many leaves do you need? (pieces)</label>
+          <input id="f-qty" type="number" inputmode="numeric" min="1" step="1" value="100" />
+          <div class="qty-chips" aria-label="Quick quantity">
+            <button type="button" data-qty="100">100 pieces</button>
+            <button type="button" data-qty="500">500 pieces</button>
+            <button type="button" data-qty="1000">1,000 pieces</button>
+          </div>
+        </div>
+        <div class="estimate" aria-live="polite">
+          <div class="estimate-label">Your price estimate</div>
+          <p class="estimate-main" id="estimate-main"></p>
+          <p class="estimate-alt" id="estimate-alt"></p>
+          <p class="estimate-note" id="estimate-note"></p>
         </div>
         <div>
           <div class="preview-label">Your message</div>
@@ -976,36 +1030,129 @@
 (function () {
   var nameEl = document.getElementById('f-name');
   var cityEl = document.getElementById('f-city');
+  var cityExactEl = document.getElementById('f-city-exact');
   var sizeEl = document.getElementById('f-size');
   var shapeEl = document.getElementById('f-shape');
   var qtyEl = document.getElementById('f-qty');
+  var estimateMain = document.getElementById('estimate-main');
+  var estimateAlt = document.getElementById('estimate-alt');
+  var estimateNote = document.getElementById('estimate-note');
   var preview = document.getElementById('preview');
   var copyBtn = document.getElementById('copy-btn');
   var waBtn = document.getElementById('wa-btn');
   var copyNote = document.getElementById('copy-note');
   var defaultNote = copyNote.textContent;
 
+  /* Per-piece rates: Small / Medium / Large.
+     India rates include GST, transport and packaging for that city.
+     Same rate for regular leaf and circle shape. */
+  var RATES = {
+    'Mumbai / Navi Mumbai': { cur: 'INR', Small: 20, Medium: 23, Large: 26 },
+    'Pune': { cur: 'INR', Small: 18, Medium: 21, Large: 24 },
+    'Delhi NCR': { cur: 'INR', Small: 19, Medium: 22, Large: 25 },
+    'Guwahati / Assam': { cur: 'INR', Small: 19, Medium: 22, Large: 26 },
+    'Bengaluru': { cur: 'INR', Small: 16, Medium: 19, Large: 22 },
+    'Hyderabad': { cur: 'INR', Small: 16, Medium: 19, Large: 22 },
+    'Chennai': { cur: 'INR', Small: 15, Medium: 18, Large: 21 },
+    'Kolkata': { cur: 'INR', Small: 17, Medium: 20, Large: 23 },
+    'Ahmedabad / Vadodara': { cur: 'INR', Small: 17, Medium: 20, Large: 23 },
+    'Nashik': { cur: 'INR', Small: 15, Medium: 18, Large: 21 },
+    'Jaipur': { cur: 'INR', Small: 18, Medium: 21, Large: 24 },
+    'Indore': { cur: 'INR', Small: 17, Medium: 20, Large: 23 },
+    'Kochi / Kerala': { cur: 'INR', Small: 15, Medium: 18, Large: 21 },
+    'Patna': { cur: 'INR', Small: 18, Medium: 21, Large: 24 },
+    'Trichy / Trivandrum': { cur: 'INR', Small: 15, Medium: 18, Large: 21 },
+    'Other city in India': {
+      cur: 'INR',
+      Small: [15, 20], Medium: [18, 23], Large: [21, 26]
+    },
+    'Japan': { cur: 'JPY', Small: 130, Medium: 160, Large: 190, perKg: 'or ¥650 per kg' },
+    'Dubai': { cur: 'AED', Small: 3.50, Medium: 4.50, Large: 5.50, perKg: 'or AED 8 per kg' }
+  };
+
+  function commas(n) {
+    return n.toLocaleString('en-IN');
+  }
+
+  function money(cur, amount) {
+    if (cur === 'AED') {
+      return 'AED ' + amount.toLocaleString('en-US', {
+        minimumFractionDigits: 2, maximumFractionDigits: 2
+      });
+    }
+    if (cur === 'JPY') return '¥' + commas(Math.round(amount));
+    return '₹' + commas(Math.round(amount));
+  }
+
+  function estimate() {
+    var city = cityEl.value;
+    var size = sizeEl.value;
+    var entry = RATES[city];
+    var rate = entry[size];
+    var qty = parseInt(qtyEl.value, 10);
+    if (!qty || qty < 1) qty = 0;
+    var isRange = Array.isArray(rate);
+    var perPiece = isRange
+      ? money(entry.cur, rate[0]) + '–' + money(entry.cur, rate[1]).replace(/^[₹¥]/, '')
+      : money(entry.cur, rate);
+    /* Range per-piece reads e.g. ₹21–26; range total reads ₹2,100–₹2,600 */
+    var total = isRange
+      ? money(entry.cur, rate[0] * qty) + '–' + money(entry.cur, rate[1] * qty)
+      : money(entry.cur, rate * qty);
+    var shapeWord = shapeEl.value === 'circle' ? ' circle-shape' : '';
+    var isExport = entry.cur !== 'INR';
+    return {
+      city: city, size: size, qty: qty, perPiece: perPiece, total: total,
+      perKg: entry.perKg || '',
+      main: qty
+        ? size + shapeWord + ' leaf in ' + city + ': ' + perPiece +
+          ' per piece × ' + commas(qty) + (qty === 1 ? ' piece' : ' pieces') + ' = ' + total
+        : 'Enter how many pieces you need to see your total.',
+      note: isExport
+        ? 'Estimated price. Same rate for regular leaf and circle shape. Final total is confirmed on enquiry.'
+        : 'India prices include GST, transport and packaging. Same rate for regular leaf and circle shape. Final total is confirmed on enquiry depending on exact delivery place and quantity.'
+    };
+  }
+
   function message() {
+    var est = estimate();
     var lines = ['Hello sir, I am interested in Bharatleaf banana leaves.'];
     if (nameEl.value.trim()) lines.push('Name / Restaurant: ' + nameEl.value.trim());
     var shape = shapeEl.value === 'circle' ? ' (circle shape)' : '';
     lines.push('Leaf size: ' + sizeEl.value + shape);
-    if (qtyEl.value.trim()) lines.push('Quantity needed: ' + qtyEl.value.trim());
-    if (cityEl.value.trim()) lines.push('Delivery city: ' + cityEl.value.trim());
-    lines.push('Please share the price and sample photos for quality inspection. Thank you.');
+    if (est.qty) lines.push('Quantity needed: ' + commas(est.qty) + (est.qty === 1 ? ' piece' : ' pieces'));
+    var delivery = cityEl.value;
+    if (cityExactEl.value.trim()) delivery += ' (' + cityExactEl.value.trim() + ')';
+    lines.push('Delivery city: ' + delivery);
+    lines.push('Rate: ' + est.perPiece + ' per piece' + (est.perKg ? ' (' + est.perKg + ')' : ''));
+    if (est.qty) lines.push('Estimated total: ' + est.total + ' for ' + commas(est.qty) + (est.qty === 1 ? ' piece' : ' pieces'));
+    lines.push('Please confirm the final total and share sample photos for quality inspection. Thank you.');
     return lines.join('\n');
   }
 
   function render() {
+    var est = estimate();
+    estimateMain.textContent = est.main;
+    estimateAlt.textContent = est.perKg;
+    estimateNote.textContent = est.note;
+    document.querySelectorAll('[data-qty]').forEach(function (btn) {
+      btn.classList.toggle('active', parseInt(btn.getAttribute('data-qty'), 10) === est.qty);
+    });
     preview.textContent = message();
     waBtn.href = 'https://wa.me/919359805759?text=' + encodeURIComponent(message());
     copyNote.textContent = defaultNote;
     copyNote.classList.remove('copied');
   }
 
-  [nameEl, cityEl, sizeEl, shapeEl, qtyEl].forEach(function (el) {
+  [nameEl, cityEl, cityExactEl, sizeEl, shapeEl, qtyEl].forEach(function (el) {
     el.addEventListener('input', render);
     el.addEventListener('change', render);
+  });
+  document.querySelectorAll('[data-qty]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      qtyEl.value = btn.getAttribute('data-qty');
+      render();
+    });
   });
   render();
 
