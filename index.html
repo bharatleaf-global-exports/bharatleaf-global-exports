@@ -403,6 +403,44 @@
   .mark-gpay i{font-style:normal;font-weight:800;background:linear-gradient(90deg,#4285f4 0 34%,#ea4335 34% 58%,#fbbc05 58% 80%,#34a853 80%);-webkit-background-clip:text;background-clip:text;color:transparent}
   .mark-upi{background:var(--green-800)}
   .mark-bank{background:var(--gold);color:#2c2103}
+  a.pay-method{text-decoration:none;cursor:pointer;transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease}
+  a.pay-method:hover{transform:translateY(-1px);border-color:rgba(195,154,43,.85);box-shadow:0 10px 22px rgba(10,69,39,.14)}
+  a.pay-method:focus-visible{outline:3px solid var(--leaf);outline-offset:2px}
+  .pay-method .pay-amt{display:block;font-size:.82rem;font-weight:700;color:var(--green-600)}
+  .pay-tap-note{margin:-12px 0 22px;color:var(--muted);font-size:.95rem}
+  .pay-tap-note b{color:var(--green-950)}
+  .upi-ids{display:grid;gap:10px;margin:0 0 26px}
+  .upi-id-row{
+    display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
+    border:1px solid var(--line);border-radius:14px;padding:12px 16px;background:var(--ivory);
+  }
+  .upi-id-row .who{font-weight:800;color:var(--green-950)}
+  .upi-id-row code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.95rem;color:var(--ink);word-break:break-all}
+  .copy-upi{
+    min-height:44px;padding:8px 18px;border-radius:999px;cursor:pointer;
+    border:1.5px solid rgba(195,154,43,.8);background:#fff;
+    color:var(--green-900);font-weight:700;font-size:.9rem;
+  }
+  .copy-upi:hover{background:rgba(195,154,43,.14)}
+  .estimate-pay-actions{margin-top:16px;padding-top:16px;border-top:1px solid rgba(231,199,102,.4)}
+  .estimate-pay-actions[hidden]{display:none}
+  .estimate-pay-actions .pay-tap-label{margin:0 0 10px;font-size:.86rem;font-weight:700;color:#dcebd2}
+  .estimate-pay-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .pay-btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:9px;
+    min-height:52px;padding:11px 14px;border-radius:999px;text-decoration:none;
+    font-weight:800;font-size:.95rem;text-align:center;line-height:1.25;
+    transition:transform .15s ease,box-shadow .15s ease;
+  }
+  .pay-btn:hover{transform:translateY(-1px)}
+  .pay-btn:focus-visible{outline:3px solid var(--gold-soft);outline-offset:2px}
+  .pay-btn .mark{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:.85rem;font-weight:800}
+  .pay-btn-phonepe{background:#5f259f;color:#fff;box-shadow:0 10px 22px rgba(95,37,159,.35)}
+  .pay-btn-phonepe .mark{background:rgba(255,255,255,.18);color:#fff}
+  .pay-btn-gpay{background:#fff;color:#17301f;box-shadow:0 10px 22px rgba(0,0,0,.25)}
+  .pay-btn-gpay .mark{background:#fff;border:1.5px solid var(--line)}
+  .pay-btn-gpay .mark i{font-style:normal;font-weight:800;background:linear-gradient(90deg,#4285f4 0 34%,#ea4335 34% 58%,#fbbc05 58% 80%,#34a853 80%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .estimate-pay-note{margin:10px 0 0;font-size:.84rem;color:#cfe0c4}
   .pay-note{
     display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;
     background:rgba(23,128,74,.08);border:1px solid rgba(23,128,74,.25);
@@ -479,11 +517,14 @@
     .split-bar span{font-size:.66rem;letter-spacing:.1em}
     .pay-method{font-size:.94rem;padding-right:16px}
     .pay-note .btn{width:100%}
+    .estimate-pay-btns{grid-template-columns:1fr}
+    .upi-id-row{flex-direction:column;align-items:flex-start}
+    .copy-upi{width:100%}
   }
   @media (prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
     .strip-in{animation:none}
-    .btn{transition:none}
+    .btn,a.pay-method,.pay-btn{transition:none}
   }
 </style>
 </head>
@@ -966,20 +1007,45 @@
           </div>
         </div>
 
-        <p class="pay-methods-label">Pay online with</p>
-        <div class="pay-methods" aria-label="Accepted online payment methods">
-          <span class="pay-method"><span class="mark mark-phonepe" aria-hidden="true">Pe</span>PhonePe</span>
-          <span class="pay-method"><span class="mark mark-gpay" aria-hidden="true"><i>G</i></span>Google Pay</span>
-          <span class="pay-method"><span class="mark mark-upi" aria-hidden="true">₹</span>BHIM UPI</span>
-          <span class="pay-method"><span class="mark mark-upi" aria-hidden="true">UPI</span>Any UPI app</span>
+        <p class="pay-methods-label">Tap to pay online — amount opens in your app</p>
+        <div class="pay-methods" aria-label="Tap a payment app to pay the 50 percent advance">
+          <a class="pay-method" id="pay-phonepe-main" href="phonepe://pay?pa=9359805759@axl&amp;pn=Bharatleaf%20Global%20Exports&amp;am=1150.00&amp;cu=INR&amp;tn=Bharatleaf%2050%25%20advance">
+            <span class="mark mark-phonepe" aria-hidden="true">Pe</span>
+            <span>Pay with PhonePe<span class="pay-amt" data-pay-amt>50% advance ₹1,150</span></span>
+          </a>
+          <a class="pay-method" id="pay-gpay-main" href="tez://upi/pay?pa=uttkarsh8199-1@oksbi&amp;pn=Bharatleaf%20Global%20Exports&amp;am=1150.00&amp;cu=INR&amp;tn=Bharatleaf%2050%25%20advance">
+            <span class="mark mark-gpay" aria-hidden="true"><i>G</i></span>
+            <span>Pay with Google Pay<span class="pay-amt" data-pay-amt>50% advance ₹1,150</span></span>
+          </a>
+          <a class="pay-method" id="pay-upi-main" href="upi://pay?pa=9359805759@axl&amp;pn=Bharatleaf%20Global%20Exports&amp;am=1150.00&amp;cu=INR&amp;tn=Bharatleaf%2050%25%20advance">
+            <span class="mark mark-upi" aria-hidden="true">₹</span>
+            <span>BHIM / Any UPI app<span class="pay-amt" data-pay-amt>50% advance ₹1,150</span></span>
+          </a>
           <span class="pay-method"><span class="mark mark-bank" aria-hidden="true">⇄</span>Bank Transfer</span>
+        </div>
+        <p class="pay-tap-note" id="pay-tap-note">Tap <b>PhonePe</b> or <b>Google Pay</b> on your phone and the app opens
+           with our UPI ID and your <b>50% advance amount already filled</b> — you only enter your UPI PIN.
+           The amount follows your city, leaf size and quantity in the
+           <a href="#enquiry" style="font-weight:700;color:var(--green-800)">enquiry form below</a>:
+           change them there and this amount updates.</p>
+
+        <div class="upi-ids" aria-label="Bharatleaf UPI IDs">
+          <div class="upi-id-row">
+            <span><span class="who">PhonePe UPI ID:</span> <code>9359805759@axl</code></span>
+            <button class="copy-upi" type="button" data-copy-upi="9359805759@axl">Copy PhonePe UPI ID</button>
+          </div>
+          <div class="upi-id-row">
+            <span><span class="who">Google Pay UPI ID:</span> <code>uttkarsh8199-1@oksbi</code></span>
+            <button class="copy-upi" type="button" data-copy-upi="uttkarsh8199-1@oksbi">Copy Google Pay UPI ID</button>
+          </div>
         </div>
 
         <div class="pay-note">
-          <p><b>How to pay:</b> our UPI ID / payment QR code and bank transfer details are
-             shared on WhatsApp after your order is confirmed. Please confirm on our
-             official number <b>+91 93598 05759</b> before making any payment.</p>
-          <a class="btn btn-green" href="https://wa.me/919359805759?text=Hello%20Bharatleaf%2C%20please%20share%20your%20UPI%20%2F%20payment%20details%20for%20my%20order." target="_blank" rel="noopener">Get Payment Details on WhatsApp</a>
+          <p><b>Before you pay:</b> please confirm your order with us on WhatsApp, and check in your
+             payment app that the UPI ID is exactly <b>9359805759@axl</b> (PhonePe) or
+             <b>uttkarsh8199-1@oksbi</b> (Google Pay). Bank transfer details are shared on WhatsApp.
+             Our official number is <b>+91 93598 05759</b>.</p>
+          <a class="btn btn-green" href="https://wa.me/919359805759?text=Hello%20Bharatleaf%2C%20please%20confirm%20my%20order%20and%20the%2050%25%20advance%20amount." target="_blank" rel="noopener">Confirm Order on WhatsApp</a>
         </div>
 
         <p class="pay-export"><b>Japan, Dubai &amp; other export orders:</b> payment is by
@@ -1017,9 +1083,12 @@
              Import duties, taxes and customs in the destination country are the importer's cost unless confirmed otherwise.</p></details>
         <details><summary>How do I pay? What payment methods do you accept?</summary>
           <p>For India orders: 50% advance to confirm your order, and the remaining 50% on delivery.
-             You can pay online with PhonePe, Google Pay, BHIM UPI or any UPI app, or by bank transfer.
-             Our UPI ID / payment QR code and bank details are shared on WhatsApp after your order is confirmed —
-             please confirm on our official number +91 93598 05759 before making any payment.
+             Tap the PhonePe or Google Pay button in the Payment section or in the price estimate —
+             on your phone, that app opens directly with our UPI ID and your 50% advance amount
+             already filled; you only enter your UPI PIN. Our PhonePe UPI ID is 9359805759@axl and
+             our Google Pay UPI ID is uttkarsh8199-1@oksbi. BHIM UPI, any other UPI app and bank
+             transfer are also accepted (bank details on WhatsApp). Please confirm your order on
+             our official number +91 93598 05759 before making any payment.
              For Japan, Dubai and other export orders, payment is by bank transfer and the payment
              schedule is confirmed on enquiry, before dispatch.</p></details>
         <details><summary>How do I order?</summary>
@@ -1116,6 +1185,18 @@
           <p class="estimate-main" id="estimate-main"></p>
           <p class="estimate-alt" id="estimate-alt"></p>
           <p class="estimate-pay" id="estimate-pay"></p>
+          <div class="estimate-pay-actions" id="estimate-pay-actions">
+            <p class="pay-tap-label" id="estimate-pay-label">Tap to pay your 50% advance — the amount opens directly in your app:</p>
+            <div class="estimate-pay-btns">
+              <a class="pay-btn pay-btn-phonepe" id="pay-phonepe-est" href="phonepe://pay?pa=9359805759@axl&amp;pn=Bharatleaf%20Global%20Exports&amp;am=1150.00&amp;cu=INR&amp;tn=Bharatleaf%2050%25%20advance">
+                <span class="mark" aria-hidden="true">Pe</span><span data-pay-btn-label>Pay ₹1,150 with PhonePe</span>
+              </a>
+              <a class="pay-btn pay-btn-gpay" id="pay-gpay-est" href="tez://upi/pay?pa=uttkarsh8199-1@oksbi&amp;pn=Bharatleaf%20Global%20Exports&amp;am=1150.00&amp;cu=INR&amp;tn=Bharatleaf%2050%25%20advance">
+                <span class="mark" aria-hidden="true"><i>G</i></span><span data-pay-btn-label>Pay ₹1,150 with Google Pay</span>
+              </a>
+            </div>
+            <p class="estimate-pay-note" id="estimate-pay-note">PhonePe UPI: 9359805759@axl · Google Pay UPI: uttkarsh8199-1@oksbi. Please confirm your order on WhatsApp before paying.</p>
+          </div>
           <p class="estimate-note" id="estimate-note"></p>
         </div>
         <div>
@@ -1254,7 +1335,12 @@
     var balance = splitRange(function (t) { return Math.floor(t / 2); });
     return {
       city: city, size: size, qty: qty, perPiece: perPiece, total: total,
-      perKg: entry.perKg || '', isExport: isExport,
+      perKg: entry.perKg || '', isExport: isExport, isRange: isRange,
+      /* Exact advance in rupees for the UPI payment link; null when the
+         rate is a range (Other city in India), for export orders, or
+         when no quantity is entered — then no amount is pre-filled. */
+      advanceAmount: (!isRange && !isExport && qty)
+        ? Math.ceil(rate * qty / 2) : null,
       advance: advance, balance: balance,
       payLine: !qty ? ''
         : isExport
@@ -1290,7 +1376,7 @@
       lines.push('Payment: bank transfer — please confirm the payment schedule.');
     } else if (est.qty) {
       lines.push('Payment: 50% advance (' + est.advance + '), 50% on delivery (' + est.balance + ') — PhonePe / Google Pay / UPI.');
-      lines.push('Please share your UPI / payment details for the advance.');
+      lines.push('Your UPI IDs on the website: PhonePe 9359805759@axl, Google Pay uttkarsh8199-1@oksbi.');
     } else {
       lines.push('Payment: 50% advance, 50% on delivery — PhonePe / Google Pay / UPI.');
     }
@@ -1313,8 +1399,106 @@
     return false;
   }
 
+  /* ---- Tap-to-pay UPI links ----
+     PhonePe UPI ID: 9359805759@axl · Google Pay UPI ID: uttkarsh8199-1@oksbi
+     Tapping a button opens that app on the customer's phone with the UPI ID
+     and the 50% advance amount already filled; they only enter their PIN.
+     Android gets an intent link pinned to the exact app package, iPhone
+     gets the app's own URL scheme, and BHIM / any-UPI uses upi://. */
+  var UPI_IDS = {
+    phonepe: '9359805759@axl',
+    gpay: 'uttkarsh8199-1@oksbi',
+    upi: '9359805759@axl'
+  };
+  var isAndroid = /Android/i.test(navigator.userAgent);
+  var isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+  function payLink(app, est) {
+    var note = 'Bharatleaf 50% advance';
+    var hotel = hotelEl.value.trim();
+    if (hotel) note += ' - ' + hotel.slice(0, 24);
+    var params = 'pa=' + encodeURIComponent(UPI_IDS[app]) +
+      '&pn=' + encodeURIComponent('Bharatleaf Global Exports') +
+      (est.advanceAmount ? '&am=' + est.advanceAmount.toFixed(2) : '') +
+      '&cu=INR&tn=' + encodeURIComponent(note);
+    if (app === 'phonepe') {
+      if (isAndroid) return 'intent://pay?' + params + '#Intent;scheme=upi;package=com.phonepe.app;end';
+      return 'phonepe://pay?' + params;
+    }
+    if (app === 'gpay') {
+      if (isAndroid) return 'intent://pay?' + params + '#Intent;scheme=upi;package=com.google.android.apps.nbu.paisa.user;end';
+      if (isIOS) return 'gpay://upi/pay?' + params;
+      return 'tez://upi/pay?' + params;
+    }
+    return 'upi://pay?' + params;
+  }
+
+  function updatePayButtons(est) {
+    var links = {
+      'pay-phonepe-main': 'phonepe', 'pay-gpay-main': 'gpay', 'pay-upi-main': 'upi',
+      'pay-phonepe-est': 'phonepe', 'pay-gpay-est': 'gpay'
+    };
+    Object.keys(links).forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.href = payLink(links[id], est);
+    });
+    var amtText = est.isExport
+      ? 'Export order — bank transfer'
+      : est.advanceAmount
+        ? '50% advance ' + money('INR', est.advanceAmount)
+        : '50% advance ' + est.advance;
+    document.querySelectorAll('[data-pay-amt]').forEach(function (el) {
+      el.textContent = amtText;
+    });
+    var phonepeLabel = document.querySelector('#pay-phonepe-est [data-pay-btn-label]');
+    var gpayLabel = document.querySelector('#pay-gpay-est [data-pay-btn-label]');
+    if (phonepeLabel) {
+      phonepeLabel.textContent = est.advanceAmount
+        ? 'Pay ' + money('INR', est.advanceAmount) + ' with PhonePe'
+        : 'Pay with PhonePe';
+    }
+    if (gpayLabel) {
+      gpayLabel.textContent = est.advanceAmount
+        ? 'Pay ' + money('INR', est.advanceAmount) + ' with Google Pay'
+        : 'Pay with Google Pay';
+    }
+    var actions = document.getElementById('estimate-pay-actions');
+    var label = document.getElementById('estimate-pay-label');
+    var note = document.getElementById('estimate-pay-note');
+    if (actions) actions.hidden = est.isExport;
+    if (label) {
+      label.textContent = est.advanceAmount
+        ? 'Tap to pay your 50% advance of ' + money('INR', est.advanceAmount) +
+          ' — the amount opens directly in your app:'
+        : 'Tap to pay with PhonePe or Google Pay — our UPI ID opens in your app, ' +
+          'enter the confirmed advance amount there:';
+    }
+    if (note) {
+      note.textContent = (est.isRange
+        ? 'Your city rate is a range (' + est.advance + ' advance), so the exact amount is ' +
+          'confirmed on WhatsApp first. '
+        : '') +
+        'PhonePe UPI: 9359805759@axl · Google Pay UPI: uttkarsh8199-1@oksbi. ' +
+        'Please confirm your order on WhatsApp before paying.';
+    }
+    var tapNote = document.getElementById('pay-tap-note');
+    if (tapNote && est.isExport) {
+      tapNote.innerHTML = 'UPI payment is for <b>India orders</b>. For Japan, Dubai and other ' +
+        'export orders, payment is by bank transfer — the schedule is confirmed on enquiry. ' +
+        'Select an Indian city in the <a href="#enquiry" style="font-weight:700;color:var(--green-800)">enquiry form below</a> ' +
+        'to see the tap-to-pay advance amount.';
+    } else if (tapNote) {
+      tapNote.innerHTML = 'Tap <b>PhonePe</b> or <b>Google Pay</b> on your phone and the app opens ' +
+        'with our UPI ID and your <b>50% advance amount already filled</b> — you only enter your UPI PIN. ' +
+        'The amount follows your city, leaf size and quantity in the ' +
+        '<a href="#enquiry" style="font-weight:700;color:var(--green-800)">enquiry form below</a>: ' +
+        'change them there and this amount updates.';
+    }
+  }
+
   function render() {
     var est = estimate();
+    updatePayButtons(est);
     estimateMain.textContent = est.main;
     estimateAlt.textContent = est.perKg;
     estimatePay.textContent = est.payLine;
@@ -1381,6 +1565,33 @@
       catch (e) { copyNote.textContent = 'Please select the message above and copy it manually.'; }
       document.body.removeChild(ta);
     }
+  });
+
+  document.querySelectorAll('[data-copy-upi]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var id = btn.getAttribute('data-copy-upi');
+      var original = btn.textContent;
+      function done() {
+        btn.textContent = 'Copied: ' + id;
+        setTimeout(function () { btn.textContent = original; }, 2500);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(id).then(done, function () { fallback(); });
+      } else {
+        fallback();
+      }
+      function fallback() {
+        var ta = document.createElement('textarea');
+        ta.value = id;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); done(); }
+        catch (e) { btn.textContent = id; }
+        document.body.removeChild(ta);
+      }
+    });
   });
 })();
 </script>
