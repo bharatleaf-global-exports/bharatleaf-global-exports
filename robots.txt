@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://bharatleaf-global-exports.vercel.app/sitemap.xml
