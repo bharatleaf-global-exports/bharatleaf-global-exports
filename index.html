@@ -464,6 +464,9 @@
   .pay-fallback code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:700;word-break:break-all}
   .pay-fallback-actions{display:flex;flex-wrap:wrap;gap:10px}
   .pay-fallback-actions .copy-upi{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+  .pay-fallback [hidden]{display:none!important}
+  .pay-fallback-actions .pay-retry{background:var(--green-800);color:#fff;border-color:var(--green-800)}
+  .pay-fallback-actions .pay-retry:hover{background:var(--green-900)}
   .estimate .pay-fallback{margin:14px 0 4px;background:rgba(231,199,102,.14)}
   .estimate .pay-fallback b{color:var(--gold-soft)}
   .estimate .pay-fallback p{color:#eef4e2}
@@ -1048,11 +1051,11 @@
 
         <p class="pay-methods-label">Tap to pay online — amount opens in your app</p>
         <div class="pay-methods" aria-label="Tap a payment app to pay the 50 percent advance">
-          <a class="pay-method" id="pay-phonepe-main" data-pay-app="phonepe" href="upi://pay?pa=9359805759@axl&amp;pn=Bharatleaf&amp;am=1150.00&amp;cu=INR&amp;tn=Bharatleaf%20advance">
+          <a class="pay-method" id="pay-phonepe-main" data-pay-app="phonepe" href="phonepe://pay?pa=9359805759@axl&amp;pn=Bharatleaf&amp;am=1150.00&amp;cu=INR&amp;tn=Bharatleaf%20advance">
             <span class="mark mark-phonepe" aria-hidden="true">Pe</span>
             <span>Pay with PhonePe<span class="pay-amt" data-pay-amt>50% advance ₹1,150</span></span>
           </a>
-          <a class="pay-method" id="pay-gpay-main" data-pay-app="gpay" href="upi://pay?pa=uttkarsh8199-1@oksbi&amp;pn=Bharatleaf&amp;am=1150.00&amp;cu=INR&amp;tn=Bharatleaf%20advance">
+          <a class="pay-method" id="pay-gpay-main" data-pay-app="gpay" href="tez://upi/pay?pa=uttkarsh8199-1@oksbi&amp;pn=Bharatleaf&amp;am=1150.00&amp;cu=INR&amp;tn=Bharatleaf%20advance">
             <span class="mark mark-gpay" aria-hidden="true"><i>G</i></span>
             <span>Pay with Google Pay<span class="pay-amt" data-pay-amt>50% advance ₹1,150</span></span>
           </a>
@@ -1072,14 +1075,18 @@
            The amount follows your city, leaf size and quantity in the
            <a href="#enquiry" style="font-weight:700;color:var(--green-800)">enquiry form below</a>:
            change them there and this amount updates.
-           If you opened this website inside Instagram, first tap the ⋯ menu and choose
-           <b>Open in browser</b> (Chrome) — Instagram can block payment apps from opening.</p>
+           If the app does not open — for example you opened this website inside
+           Instagram or another app — tap the ⋯ menu, choose <b>Open in browser</b>
+           (Chrome) and tap the payment button again, or copy our UPI ID below and
+           pay from PhonePe / Google Pay yourself.</p>
 
         <div class="pay-fallback" id="pay-fallback-main" role="status" hidden>
           <b data-fb-title>App didn't open?</b>
           <p data-fb-text></p>
           <div class="pay-fallback-actions">
+            <a class="copy-upi pay-retry" href="#" data-fb-retry hidden>Open payment app</a>
             <button class="copy-upi" type="button" data-copy-upi="9359805759@axl" data-fb-copy>Copy UPI ID</button>
+            <button class="copy-upi" type="button" data-copy-upi="" data-fb-copy-amount hidden>Copy amount</button>
             <a class="copy-upi" href="https://wa.me/919359805759?text=Hello%20Bharatleaf%2C%20please%20confirm%20my%20order%20and%20the%2050%25%20advance%20amount." target="_blank" rel="noopener">Confirm on WhatsApp</a>
           </div>
         </div>
@@ -1146,10 +1153,11 @@
              our Google Pay UPI ID is uttkarsh8199-1@oksbi. BHIM UPI, any other UPI app and bank
              transfer are also accepted (bank details on WhatsApp). Please confirm your order on
              our official number +91 93598 05759 before making any payment.
-             If the payment app does not open, you may have opened this website inside Instagram —
-             tap the ⋯ menu, choose Open in browser (Chrome), and tap the payment button again.
-             Or copy our UPI ID from the Payment section, open PhonePe or Google Pay yourself,
-             paste the ID and enter the advance amount shown.
+             If the payment app does not open — for example you opened this website inside
+             Instagram or another app — use the “Open PhonePe / Open Google Pay” button that
+             appears, or tap the ⋯ menu, choose Open in browser (Chrome), and tap the payment
+             button again. Or copy our UPI ID and the amount from the Payment section, open
+             PhonePe or Google Pay yourself, paste the ID and pay the advance amount shown.
              For Japan, Dubai and other export orders, payment is by bank transfer and the payment
              schedule is confirmed on enquiry, before dispatch.</p></details>
         <details><summary>How do I order?</summary>
@@ -1250,10 +1258,10 @@
             <p class="pay-tap-label" id="estimate-pay-label">Tap to pay your 50% advance — the amount opens directly in your app:</p>
             <p class="estimate-pay-hotel" id="estimate-pay-hotel" aria-live="polite"></p>
             <div class="estimate-pay-btns">
-              <a class="pay-btn pay-btn-phonepe" id="pay-phonepe-est" data-pay-app="phonepe" href="upi://pay?pa=9359805759@axl&amp;pn=Bharatleaf&amp;am=1150.00&amp;cu=INR&amp;tn=Bharatleaf%20advance">
+              <a class="pay-btn pay-btn-phonepe" id="pay-phonepe-est" data-pay-app="phonepe" href="phonepe://pay?pa=9359805759@axl&amp;pn=Bharatleaf&amp;am=1150.00&amp;cu=INR&amp;tn=Bharatleaf%20advance">
                 <span class="mark" aria-hidden="true">Pe</span><span data-pay-btn-label>Pay ₹1,150 with PhonePe</span>
               </a>
-              <a class="pay-btn pay-btn-gpay" id="pay-gpay-est" data-pay-app="gpay" href="upi://pay?pa=uttkarsh8199-1@oksbi&amp;pn=Bharatleaf&amp;am=1150.00&amp;cu=INR&amp;tn=Bharatleaf%20advance">
+              <a class="pay-btn pay-btn-gpay" id="pay-gpay-est" data-pay-app="gpay" href="tez://upi/pay?pa=uttkarsh8199-1@oksbi&amp;pn=Bharatleaf&amp;am=1150.00&amp;cu=INR&amp;tn=Bharatleaf%20advance">
                 <span class="mark" aria-hidden="true"><i>G</i></span><span data-pay-btn-label>Pay ₹1,150 with Google Pay</span>
               </a>
               <a class="pay-btn pay-btn-upi" id="pay-upi-est" data-pay-app="upi" href="upi://pay?pa=9359805759@axl&amp;pn=Bharatleaf&amp;am=1150.00&amp;cu=INR&amp;tn=Bharatleaf%20advance">
@@ -1264,7 +1272,9 @@
               <b data-fb-title>App didn't open?</b>
               <p data-fb-text></p>
               <div class="pay-fallback-actions">
+                <a class="copy-upi pay-retry" href="#" data-fb-retry hidden>Open payment app</a>
                 <button class="copy-upi" type="button" data-copy-upi="9359805759@axl" data-fb-copy>Copy UPI ID</button>
+                <button class="copy-upi" type="button" data-copy-upi="" data-fb-copy-amount hidden>Copy amount</button>
                 <a class="copy-upi" href="https://wa.me/919359805759?text=Hello%20Bharatleaf%2C%20please%20confirm%20my%20order%20and%20the%2050%25%20advance%20amount." target="_blank" rel="noopener">Confirm on WhatsApp</a>
               </div>
             </div>
@@ -1504,17 +1514,20 @@
      PhonePe UPI ID: 9359805759@axl · Google Pay UPI ID: uttkarsh8199-1@oksbi
      Tapping a button opens that app on the customer's phone with the UPI ID
      and the 50% advance amount already filled; they only enter their PIN.
-     Android gets an intent link pinned to the exact app package (with a
-     fallback back to the Payment section if that app is not installed, so
-     the customer never lands on a blank page), iPhone gets the app's own
-     URL scheme, and BHIM / any-UPI uses the universal upi:// link, which
-     shows every UPI app installed on the phone. The VPA is left unencoded
-     and the note kept short and plain — some payment apps show a blank
-     screen when the @ is percent-encoded or the note carries symbols.
-     The note carries the hotel name the customer wrote before the payment
-     buttons, plus quantity and leaf size — e.g. "Saravana Bhavan - 100
-     Medium advance" — so every advance received says who paid and for
-     what. Paying is blocked until that hotel name is written. */
+     Each button uses the payment app's own URL scheme — phonepe:// for
+     PhonePe, tez:// (Android) / gpay:// (iPhone) for Google Pay, and the
+     universal upi:// for BHIM / any UPI app. Do NOT use Android intent://
+     links here: only Chrome understands intent://, so inside an in-app
+     browser (Instagram, Muse, Facebook) tapping one loads a blank page
+     showing the intent:// address instead of opening the payment app.
+     Real app schemes are handed to the phone, which opens the app.
+     The VPA is left unencoded and the note kept short and plain — some
+     payment apps show a blank screen when the @ is percent-encoded or
+     the note carries symbols. The note carries the hotel name the
+     customer wrote before the payment buttons, plus quantity and leaf
+     size — e.g. "Saravana Bhavan - 100 Medium advance" — so every
+     advance received says who paid and for what. Paying is blocked
+     until that hotel name is written. */
   var UPI_IDS = {
     phonepe: '9359805759@axl',
     gpay: 'uttkarsh8199-1@oksbi',
@@ -1522,12 +1535,15 @@
   };
   var isAndroid = /Android/i.test(navigator.userAgent);
   var isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+  /* Opened inside another app's browser (Instagram, Facebook, Messenger,
+     LINE, WeChat, or any Android WebView such as Muse's). These can
+     swallow a top-level navigation to an app scheme and show a blank
+     page, so there the app is first tried through a hidden frame, which
+     leaves this page in place if the app does not open. */
+  var isInAppBrowser = /Instagram|FBAN|FBAV|FB_IAB|FB4A|Messenger|Line\/|MicroMessenger|; wv\)/i
+    .test(navigator.userAgent);
 
   var APP_NAMES = { phonepe: 'PhonePe', gpay: 'Google Pay', upi: 'your UPI app' };
-  var APP_PACKAGES = {
-    phonepe: 'com.phonepe.app',
-    gpay: 'com.google.android.apps.nbu.paisa.user'
-  };
 
   function paymentNote(est) {
     /* Plain letters, numbers, spaces and one hyphen only, and short:
@@ -1555,16 +1571,8 @@
       '&pn=Bharatleaf' +
       (est.advanceAmount ? '&am=' + est.advanceAmount.toFixed(2) : '') +
       '&cu=INR&tn=' + encodeURIComponent(paymentNote(est));
-    if (isAndroid && APP_PACKAGES[app]) {
-      return 'intent://pay?' + params +
-        '#Intent;scheme=upi;action=android.intent.action.VIEW;package=' +
-        APP_PACKAGES[app] +
-        ';S.browser_fallback_url=' +
-        encodeURIComponent('https://bharatleaf-global-exports.vercel.app/#payment') +
-        ';end';
-    }
-    if (isIOS && app === 'phonepe') return 'phonepe://pay?' + params;
-    if (isIOS && app === 'gpay') return 'gpay://upi/pay?' + params;
+    if (app === 'phonepe') return 'phonepe://pay?' + params;
+    if (app === 'gpay') return (isIOS ? 'gpay://upi/pay?' : 'tez://upi/pay?') + params;
     return 'upi://pay?' + params;
   }
 
@@ -1682,15 +1690,18 @@
         'The amount follows your city, leaf size and quantity in the ' +
         '<a href="#enquiry" style="font-weight:700;color:var(--green-800)">enquiry form below</a>: ' +
         'change them there and this amount updates. ' +
-        'If you opened this website inside Instagram, first tap the ⋯ menu and choose ' +
-        '<b>Open in browser</b> (Chrome) — Instagram can block payment apps from opening.';
+        'If the app does not open — for example you opened this website inside ' +
+        'Instagram or another app — tap the ⋯ menu, choose <b>Open in browser</b> ' +
+        '(Chrome) and tap the payment button again, or copy our UPI ID below and ' +
+        'pay from PhonePe / Google Pay yourself.';
     }
   }
 
   /* Tapping a pay button: open the exact app with the amount filled.
-     If the app does not open (website opened inside Instagram, app not
-     installed, or a computer with no payment app), show help with the
-     UPI ID to copy instead of leaving a blank page. */
+     If the app does not open (website opened inside Instagram / Muse /
+     another app, app not installed, or a computer with no payment app),
+     show help on this same page — a direct "open app" retry link plus
+     the UPI ID and amount to copy — instead of a blank page. */
   var payFallbackTimer = null;
 
   function showPayFallback(sourceEl, app, est, reason) {
@@ -1701,6 +1712,8 @@
     var title = box.querySelector('[data-fb-title]');
     var text = box.querySelector('[data-fb-text]');
     var copyBtnEl = box.querySelector('[data-fb-copy]');
+    var copyAmountEl = box.querySelector('[data-fb-copy-amount]');
+    var retryEl = box.querySelector('[data-fb-retry]');
     var amountText = est.advanceAmount
       ? money('INR', est.advanceAmount)
       : est.advance;
@@ -1710,6 +1723,8 @@
         'export orders, please confirm on WhatsApp and we will share bank transfer ' +
         'details and the payment schedule.';
       copyBtnEl.hidden = true;
+      if (copyAmountEl) copyAmountEl.hidden = true;
+      if (retryEl) retryEl.hidden = true;
     } else {
       title.textContent = APP_NAMES[app] + " didn't open?";
       /* paymentNote() is plain letters/numbers/spaces/hyphen, so it is
@@ -1721,14 +1736,30 @@
           'or copy our UPI ID <code>' + UPI_IDS[app] + '</code>, open ' + APP_NAMES[app] +
           ' on your phone, paste the ID and pay <b>' + amountText + '</b> (50% advance).' +
           manualNote
-        : 'If you opened this website inside Instagram, tap the ⋯ menu and choose ' +
-          '<b>Open in browser</b> (Chrome), then tap the payment button again — Instagram ' +
-          'can block payment apps. Or copy our UPI ID <code>' + UPI_IDS[app] + '</code>, open ' +
+        : 'Tap <b>Open ' + APP_NAMES[app] + '</b> below to try again. If you opened this ' +
+          'website inside Instagram or another app and it still does not open, tap the ' +
+          '⋯ menu, choose <b>Open in browser</b> (Chrome) and tap the payment button ' +
+          'there. Or copy our UPI ID <code>' + UPI_IDS[app] + '</code>, open ' +
           APP_NAMES[app] + ' yourself, paste the ID and pay <b>' + amountText +
           '</b> (50% advance).' + manualNote);
       copyBtnEl.hidden = false;
       copyBtnEl.setAttribute('data-copy-upi', UPI_IDS[app]);
       copyBtnEl.textContent = 'Copy UPI ID: ' + UPI_IDS[app];
+      if (copyAmountEl) {
+        copyAmountEl.hidden = !est.advanceAmount;
+        if (est.advanceAmount) {
+          copyAmountEl.setAttribute('data-copy-upi', String(est.advanceAmount));
+          copyAmountEl.textContent = 'Copy amount: ' + amountText;
+        }
+      }
+      if (retryEl) {
+        /* A plain link tap (not script navigation) is what in-app
+           browsers hand to the phone to open the payment app. */
+        retryEl.hidden = reason === 'desktop';
+        retryEl.href = payLink(app, est);
+        retryEl.textContent = 'Open ' + APP_NAMES[app] +
+          (est.advanceAmount ? ' · ' + amountText : '');
+      }
     }
     box.hidden = false;
     box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -1748,14 +1779,36 @@
       if (!isAndroid && !isIOS) { showPayFallback(el, app, est, 'desktop'); return; }
       document.querySelectorAll('.pay-fallback').forEach(function (box) { box.hidden = true; });
       var appOpened = false;
-      function onVisibility() { if (document.hidden) appOpened = true; }
+      function markOpened() { appOpened = true; }
+      function onVisibility() { if (document.hidden) markOpened(); }
       document.addEventListener('visibilitychange', onVisibility);
-      window.location.assign(url);
+      window.addEventListener('pagehide', markOpened);
+      window.addEventListener('blur', markOpened);
+      if (isInAppBrowser) {
+        /* Inside Instagram / Muse / another app, navigating this page
+           itself to an app link can replace it with a blank page if the
+           app browser does not hand the link to the phone. Trying
+           through a hidden frame opens the payment app when the phone
+           allows it and leaves this page untouched when it does not,
+           so the help box below can still appear. */
+        var frame = document.createElement('iframe');
+        frame.style.display = 'none';
+        frame.setAttribute('aria-hidden', 'true');
+        frame.src = url;
+        document.body.appendChild(frame);
+        setTimeout(function () {
+          if (frame.parentNode) frame.parentNode.removeChild(frame);
+        }, 3000);
+      } else {
+        window.location.assign(url);
+      }
       clearTimeout(payFallbackTimer);
       payFallbackTimer = setTimeout(function () {
         document.removeEventListener('visibilitychange', onVisibility);
+        window.removeEventListener('pagehide', markOpened);
+        window.removeEventListener('blur', markOpened);
         if (!appOpened && !document.hidden) showPayFallback(el, app, est, 'blocked');
-      }, 2200);
+      }, isInAppBrowser ? 1600 : 2200);
     });
   });
 
