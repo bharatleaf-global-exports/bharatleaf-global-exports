@@ -118,7 +118,7 @@
           "name": "How do I check the price for my city, Japan or Dubai?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Prices depend on your delivery city or country, leaf size and quantity, so use the price calculator on this page to check yours: select your city or country (including Japan and Dubai), leaf size, shape and how many pieces you need, and the calculator will show your per-piece rate × your quantity = total price. For India orders, the estimate includes GST, transport and packaging for your city, with the 50% advance and 50% on delivery amounts. Same rate for regular leaf and circle shape. The final total is confirmed on enquiry."
+            "text": "Prices depend on your delivery city or country, leaf size and quantity, so use the price calculator on this page to check yours: select your city or country (including Japan and Dubai), leaf size, shape and how many pieces you need, and the calculator will show your per-piece rate × your quantity = total price. For India orders, the estimate includes GST, transport and packaging for your city, with the 50% advance and 50% on delivery amounts. Circle shape is priced higher than regular leaf, and the calculator shows both the regular and circle rates for your city or country. The final total is confirmed on enquiry."
           }
         },
         {
@@ -487,6 +487,8 @@
   }
   .estimate-row{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;align-items:baseline;font-size:.98rem;color:#dcebd2}
   .estimate-row b{color:#fff;font-size:1.05rem;white-space:nowrap}
+  .estimate-row.is-selected span{color:#fff;font-weight:800}
+  .estimate-row.is-selected b{color:var(--gold-soft)}
   .estimate-row.total-row{border-top:1px solid rgba(231,199,102,.45);padding-top:10px;margin-top:2px}
   .estimate-row.total-row span{font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:.82rem;color:var(--gold-soft)}
   .estimate-row.total-row b{font-family:"Marcellus",Georgia,serif;font-weight:400;font-size:clamp(1.7rem,5vw,2.3rem);color:var(--gold-soft);line-height:1.1}
@@ -867,7 +869,7 @@
           <li>
             <span class="ic">✓</span>
             <div><b>Circle shape available</b>
-            <p>Prefer a round leaf for your plating? Ask for circle-shape leaves in your size.</p></div>
+            <p>Prefer a round leaf for your plating? Circle shape is priced higher than regular leaf — check the exact circle rate for your city or country in the price calculator below.</p></div>
           </li>
           <li>
             <span class="ic">✓</span>
@@ -1054,12 +1056,13 @@
              your own city or country, leaf size and quantity.</p>
           <ol class="price-check-steps">
             <li><span class="num">1</span><span><b>Select your delivery city or country</b> in the price calculator just below.</span></li>
-            <li><span class="num">2</span><span><b>Choose leaf size, shape and quantity</b> — Small, Medium or Large, regular or circle shape.</span></li>
+            <li><span class="num">2</span><span><b>Choose leaf size, shape and quantity</b> — Small, Medium or Large, regular or circle shape (circle is priced higher; both rates are shown).</span></li>
             <li><span class="num">3</span><span><b>See your total instantly</b> — per-piece rate × your quantity = estimated total, with the 50% advance and 50% on delivery amounts for India orders.</span></li>
           </ol>
           <a class="btn btn-gold" href="#enquiry">Open the Price Calculator ↓</a>
           <p class="price-note">For India orders, the estimate includes GST, transport and
-             packaging for your city. Same rate for regular leaf and circle shape.
+             packaging for your city. Circle shape is priced higher than
+             regular leaf — the calculator shows both rates for your city or country.
              The final total for your order is confirmed on enquiry.</p>
         </div>
 
@@ -1199,10 +1202,10 @@
             </select>
           </div>
           <div class="field">
-            <label for="f-shape">Shape</label>
+            <label for="f-shape">Shape <span class="hint">(circle price shown below)</span></label>
             <select id="f-shape">
               <option value="regular" selected>Regular leaf</option>
-              <option value="circle">Circle shape</option>
+              <option value="circle">Circle shape — higher price</option>
             </select>
           </div>
         </div>
@@ -1219,7 +1222,8 @@
           <div class="estimate-label">Your price — rate × quantity</div>
           <p class="estimate-main" id="estimate-main"></p>
           <div class="estimate-breakdown" aria-label="Price breakdown">
-            <div class="estimate-row"><span>Rate per piece</span><b id="est-rate"></b></div>
+            <div class="estimate-row" id="est-regular-row"><span>Regular leaf rate</span><b id="est-regular-rate"></b></div>
+            <div class="estimate-row" id="est-circle-row"><span>Circle shape rate</span><b id="est-circle-rate"></b></div>
             <div class="estimate-row"><span>Quantity</span><b id="est-qty"></b></div>
             <div class="estimate-row total-row"><span>Total price</span><b id="est-total"></b></div>
           </div>
@@ -1406,8 +1410,10 @@
              how many pieces you need, and the calculator will show your per-piece rate × your
              quantity = total price.
              For India orders, the estimate includes GST, transport and packaging for
-             your city, with the 50% advance and 50% on delivery amounts. Same rate for
-             regular leaf and circle shape. The final total is confirmed on enquiry.</p></details>
+             your city, with the 50% advance and 50% on delivery amounts. Circle
+             shape is priced higher than regular leaf, and the calculator shows both
+             the regular and circle rates for your city or country. The final total
+             is confirmed on enquiry.</p></details>
         <details><summary>How is the leaf quality?</summary>
           <p>Very good, premium quality. Leaves are fresh, robust, carefully selected and hygienically packed,
              so you will have no trouble with leaf quality. Sample photos are shared for quality inspection.</p></details>
@@ -1499,9 +1505,16 @@
   var copyNote = document.getElementById('copy-note');
   var defaultNote = copyNote.textContent;
 
-  /* Per-piece rates: Small / Medium / Large.
+  /* Per-piece REGULAR-leaf rates: Small / Medium / Large.
      India rates include GST, transport and packaging for that city.
-     Same rate for regular leaf and circle shape. */
+     Circle shape is priced higher than regular leaf (see CIRCLE_EXTRA
+     in estimate()): India +₹5, Japan +¥20, Dubai/Gulf +AED 1
+     per piece, for every city and country below.
+     Export regular rates were raised by 5 in each country's own
+     currency (not by a ₹5 equivalent):
+     Japan ¥130/160/190 -> ¥135/165/195 (circle ¥155/185/215),
+     Dubai/Gulf AED 3.50/4.50/5.50 -> AED 8.50/9.50/10.50
+     (circle AED 9.50/10.50/11.50). */
   var RATES = {
     'Mumbai / Navi Mumbai': { cur: 'INR', Small: 8, Medium: 10, Large: 12 },
     'Pune': { cur: 'INR', Small: 9, Medium: 11, Large: 13 },
@@ -1526,31 +1539,31 @@
       cur: 'INR',
       Small: [7, 9], Medium: [9, 11], Large: [11, 13]
     },
-    'Japan': { cur: 'JPY', Small: 130, Medium: 160, Large: 190, perKg: 'or ¥650 per kg' },
+    'Japan': { cur: 'JPY', Small: 135, Medium: 165, Large: 195, perKg: 'or ¥650 per kg' },
     /* Japan cities in the calculator use the Japan rates above. */
-    'Tokyo (Japan)': { cur: 'JPY', Small: 130, Medium: 160, Large: 190, perKg: 'or ¥650 per kg' },
-    'Osaka (Japan)': { cur: 'JPY', Small: 130, Medium: 160, Large: 190, perKg: 'or ¥650 per kg' },
-    'Nagoya (Japan)': { cur: 'JPY', Small: 130, Medium: 160, Large: 190, perKg: 'or ¥650 per kg' },
-    'Yokohama (Japan)': { cur: 'JPY', Small: 130, Medium: 160, Large: 190, perKg: 'or ¥650 per kg' },
-    'Dubai': { cur: 'AED', Small: 3.50, Medium: 4.50, Large: 5.50, perKg: 'or AED 8 per kg' },
+    'Tokyo (Japan)': { cur: 'JPY', Small: 135, Medium: 165, Large: 195, perKg: 'or ¥650 per kg' },
+    'Osaka (Japan)': { cur: 'JPY', Small: 135, Medium: 165, Large: 195, perKg: 'or ¥650 per kg' },
+    'Nagoya (Japan)': { cur: 'JPY', Small: 135, Medium: 165, Large: 195, perKg: 'or ¥650 per kg' },
+    'Yokohama (Japan)': { cur: 'JPY', Small: 135, Medium: 165, Large: 195, perKg: 'or ¥650 per kg' },
+    'Dubai': { cur: 'AED', Small: 8.50, Medium: 9.50, Large: 10.50, perKg: 'or AED 13 per kg' },
     /* UAE cities in the calculator use the Dubai rates above. */
-    'Sharjah (UAE)': { cur: 'AED', Small: 3.50, Medium: 4.50, Large: 5.50, perKg: 'or AED 8 per kg' },
-    'Ajman (UAE)': { cur: 'AED', Small: 3.50, Medium: 4.50, Large: 5.50, perKg: 'or AED 8 per kg' },
-    'Abu Dhabi (UAE)': { cur: 'AED', Small: 3.50, Medium: 4.50, Large: 5.50, perKg: 'or AED 8 per kg' },
-    'Karama, Dubai (UAE)': { cur: 'AED', Small: 3.50, Medium: 4.50, Large: 5.50, perKg: 'or AED 8 per kg' },
+    'Sharjah (UAE)': { cur: 'AED', Small: 8.50, Medium: 9.50, Large: 10.50, perKg: 'or AED 13 per kg' },
+    'Ajman (UAE)': { cur: 'AED', Small: 8.50, Medium: 9.50, Large: 10.50, perKg: 'or AED 13 per kg' },
+    'Abu Dhabi (UAE)': { cur: 'AED', Small: 8.50, Medium: 9.50, Large: 10.50, perKg: 'or AED 13 per kg' },
+    'Karama, Dubai (UAE)': { cur: 'AED', Small: 8.50, Medium: 9.50, Large: 10.50, perKg: 'or AED 13 per kg' },
     /* Other Gulf destinations in the calculator use the same Gulf
        (Dubai) rates above, so selecting any country and changing the
        quantity always shows a per-piece rate and a total price.
        The estimate note below the price says the final total is
        confirmed on enquiry. */
-    'Adliya, Bahrain': { cur: 'AED', Small: 3.50, Medium: 4.50, Large: 5.50, perKg: 'or AED 8 per kg', gulfRate: true },
-    'Bahrain': { cur: 'AED', Small: 3.50, Medium: 4.50, Large: 5.50, perKg: 'or AED 8 per kg', gulfRate: true },
-    'Dammam, Saudi Arabia': { cur: 'AED', Small: 3.50, Medium: 4.50, Large: 5.50, perKg: 'or AED 8 per kg', gulfRate: true },
-    'Riyadh, Saudi Arabia': { cur: 'AED', Small: 3.50, Medium: 4.50, Large: 5.50, perKg: 'or AED 8 per kg', gulfRate: true },
-    'Muscat, Oman': { cur: 'AED', Small: 3.50, Medium: 4.50, Large: 5.50, perKg: 'or AED 8 per kg', gulfRate: true },
-    'Mangaf, Kuwait': { cur: 'AED', Small: 3.50, Medium: 4.50, Large: 5.50, perKg: 'or AED 8 per kg', gulfRate: true },
-    'Kuwait': { cur: 'AED', Small: 3.50, Medium: 4.50, Large: 5.50, perKg: 'or AED 8 per kg', gulfRate: true },
-    'Doha, Qatar': { cur: 'AED', Small: 3.50, Medium: 4.50, Large: 5.50, perKg: 'or AED 8 per kg', gulfRate: true }
+    'Adliya, Bahrain': { cur: 'AED', Small: 8.50, Medium: 9.50, Large: 10.50, perKg: 'or AED 13 per kg', gulfRate: true },
+    'Bahrain': { cur: 'AED', Small: 8.50, Medium: 9.50, Large: 10.50, perKg: 'or AED 13 per kg', gulfRate: true },
+    'Dammam, Saudi Arabia': { cur: 'AED', Small: 8.50, Medium: 9.50, Large: 10.50, perKg: 'or AED 13 per kg', gulfRate: true },
+    'Riyadh, Saudi Arabia': { cur: 'AED', Small: 8.50, Medium: 9.50, Large: 10.50, perKg: 'or AED 13 per kg', gulfRate: true },
+    'Muscat, Oman': { cur: 'AED', Small: 8.50, Medium: 9.50, Large: 10.50, perKg: 'or AED 13 per kg', gulfRate: true },
+    'Mangaf, Kuwait': { cur: 'AED', Small: 8.50, Medium: 9.50, Large: 10.50, perKg: 'or AED 13 per kg', gulfRate: true },
+    'Kuwait': { cur: 'AED', Small: 8.50, Medium: 9.50, Large: 10.50, perKg: 'or AED 13 per kg', gulfRate: true },
+    'Doha, Qatar': { cur: 'AED', Small: 8.50, Medium: 9.50, Large: 10.50, perKg: 'or AED 13 per kg', gulfRate: true }
   };
 
   function commas(n) {
@@ -1576,16 +1589,31 @@
     var entry = RATES[city] || RATES['Dubai'];
     var qty = parseInt(qtyEl.value, 10);
     if (!qty || qty < 1) qty = 0;
-    var rate = entry[size];
+    /* Circle shape costs more than regular leaf in every city/country:
+       India +₹5, Japan +¥20, Dubai/Gulf +AED 1 per piece. Both
+       rates are shown in the breakdown; the total uses the shape
+       the customer selected. */
+    var isCircle = shapeEl.value === 'circle';
+    var CIRCLE_EXTRA = entry.cur === 'JPY' ? 20 : entry.cur === 'AED' ? 1 : 5;
+    var regularRate = entry[size];
+    var circleRate = Array.isArray(regularRate)
+      ? [regularRate[0] + CIRCLE_EXTRA, regularRate[1] + CIRCLE_EXTRA]
+      : regularRate + CIRCLE_EXTRA;
+    var rate = isCircle ? circleRate : regularRate;
     var isRange = Array.isArray(rate);
-    var perPiece = isRange
-      ? money(entry.cur, rate[0]) + '–' + money(entry.cur, rate[1]).replace(/^[₹¥]/, '')
-      : money(entry.cur, rate);
+    function formatRate(r) {
+      return Array.isArray(r)
+        ? money(entry.cur, r[0]) + '–' + money(entry.cur, r[1]).replace(/^[₹¥]/, '')
+        : money(entry.cur, r);
+    }
+    var regularPerPiece = formatRate(regularRate);
+    var circlePerPiece = formatRate(circleRate);
+    var perPiece = formatRate(rate);
     /* Range per-piece reads e.g. ₹21–26; range total reads ₹2,100–₹2,600 */
     var total = isRange
       ? money(entry.cur, rate[0] * qty) + '–' + money(entry.cur, rate[1] * qty)
       : money(entry.cur, rate * qty);
-    var shapeWord = shapeEl.value === 'circle' ? ' circle-shape' : '';
+    var shapeWord = isCircle ? ' circle-shape' : '';
     var isExport = entry.cur !== 'INR';
     /* 50% advance / 50% on delivery split for India orders.
        Advance rounds up and balance rounds down so the two halves
@@ -1599,7 +1627,12 @@
     var balance = splitRange(function (t) { return Math.floor(t / 2); });
     return {
       city: city, size: size, qty: qty, perPiece: perPiece, total: total,
-      perKg: entry.perKg || '', isExport: isExport, isRange: isRange,
+      regularPerPiece: regularPerPiece, circlePerPiece: circlePerPiece,
+      isCircle: isCircle,
+      /* The per-kg alternative is a regular-leaf rate, so it is only
+         shown when regular leaf is selected. */
+      perKg: isCircle ? '' : (entry.perKg || ''),
+      isExport: isExport, isRange: isRange,
       /* Exact advance in rupees for the UPI payment link; null when the
          rate is a range (Other city in India), for export orders, or
          when no quantity is entered — then no amount is pre-filled. */
@@ -1616,10 +1649,10 @@
           ' per piece × ' + commas(qty) + (qty === 1 ? ' piece' : ' pieces') + ' = ' + total
         : 'Enter how many pieces you need to see your total.',
       note: entry.gulfRate
-        ? 'Estimated price at the Gulf (Dubai) rate. Same rate for regular leaf and circle shape. Final total is confirmed on enquiry for your exact city.'
+        ? 'Estimated price at the Gulf (Dubai) rate. Circle shape is priced higher than regular leaf — both rates are shown above. Final total is confirmed on enquiry for your exact city.'
         : isExport
-        ? 'Estimated price. Same rate for regular leaf and circle shape. Final total is confirmed on enquiry.'
-        : 'India prices include GST, transport and packaging. Same rate for regular leaf and circle shape. Final total is confirmed on enquiry depending on exact delivery place and quantity.'
+        ? 'Estimated price. Circle shape is priced higher than regular leaf — both rates are shown above. Final total is confirmed on enquiry.'
+        : 'India prices include GST, transport and packaging. Circle shape is priced higher than regular leaf — both rates are shown above. Final total is confirmed on enquiry depending on exact delivery place and quantity.'
     };
   }
 
@@ -1636,7 +1669,9 @@
     lines.push('Leaf size: ' + sizeEl.value);
     lines.push('Shape: ' + (shapeEl.value === 'circle' ? 'Circle shape' : 'Regular leaf'));
     if (est.qty) lines.push('Quantity: ' + commas(est.qty) + (est.qty === 1 ? ' piece' : ' pieces'));
-    lines.push('Rate: ' + est.perPiece + ' per piece' + (est.perKg ? ' (' + est.perKg + ')' : ''));
+    lines.push('Regular leaf rate: ' + est.regularPerPiece + ' per piece');
+    lines.push('Circle shape rate: ' + est.circlePerPiece + ' per piece');
+    lines.push('Selected rate: ' + est.perPiece + ' per piece' + (est.perKg ? ' (' + est.perKg + ')' : ''));
     if (est.qty) lines.push('Estimated total: ' + est.total);
     if (est.isExport) {
       lines.push('Payment: bank transfer — please confirm the payment schedule.');
@@ -1995,10 +2030,16 @@
     var est = estimate();
     updatePayButtons(est);
     estimateMain.textContent = est.main;
-    var estRate = document.getElementById('est-rate');
+    var estRegularRate = document.getElementById('est-regular-rate');
+    var estCircleRate = document.getElementById('est-circle-rate');
+    var estRegularRow = document.getElementById('est-regular-row');
+    var estCircleRow = document.getElementById('est-circle-row');
     var estQty = document.getElementById('est-qty');
     var estTotal = document.getElementById('est-total');
-    if (estRate) estRate.textContent = est.perPiece + ' / piece';
+    if (estRegularRate) estRegularRate.textContent = est.regularPerPiece + ' / piece';
+    if (estCircleRate) estCircleRate.textContent = est.circlePerPiece + ' / piece';
+    if (estRegularRow) estRegularRow.classList.toggle('is-selected', !est.isCircle);
+    if (estCircleRow) estCircleRow.classList.toggle('is-selected', est.isCircle);
     if (estQty) estQty.textContent = est.qty ? commas(est.qty) + (est.qty === 1 ? ' piece' : ' pieces') : '—';
     if (estTotal) estTotal.textContent = est.qty ? est.total : '—';
     estimateAlt.textContent = est.perKg;
