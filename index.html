@@ -118,7 +118,7 @@
           "name": "How do I check the price for my city, Japan or Dubai?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Prices depend on your delivery city or country, leaf size and quantity, so use the price calculator on this page to check yours: select your city or country (including Japan and Dubai), leaf size, shape and how many pieces you need, and the calculator will show your per-piece rate × your quantity = total price. For India orders, the estimate includes GST, transport and packaging for your city, with the 50% advance and 50% on delivery amounts. Circle shape is priced higher than regular leaf, and the calculator shows both the regular and circle rates for your city or country. The final total is confirmed on enquiry."
+            "text": "Prices depend on your delivery city or country, leaf size and quantity, so use the price calculator on this page to check yours: select your city or country (including Japan and Dubai), leaf size, shape and how many pieces you need, and the calculator will show your per-piece rate × your quantity = total price. For India orders, the estimate includes GST, transport and packaging for your city, with the 50% advance and 50% on delivery amounts. Circle shape banana leaf is ₹5 per piece more than the regular leaf price for your city in India, ¥10 more in Japan and AED 0.25 more in Dubai and the Gulf (about ₹5), and the calculator shows both the regular and circle rates for your city or country. The final total is confirmed on enquiry."
           }
         },
         {
@@ -310,10 +310,11 @@
   .section-head p{color:var(--muted);font-size:1.03rem;margin:14px 0 0}
 
   /* ---------- Leaf cards ---------- */
-  .leaf-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;align-items:stretch}
+  .leaf-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;align-items:stretch}
+  @media (max-width:1100px) and (min-width:961px){.leaf-grid{grid-template-columns:1fr 1fr;max-width:860px;margin-inline:auto}}
   .leaf-card{
     position:relative;background:var(--paper);border:1px solid var(--line);
-    border-radius:var(--radius);padding:30px 28px 28px;display:flex;flex-direction:column;
+    border-radius:var(--radius);padding:28px 22px 24px;display:flex;flex-direction:column;
     box-shadow:0 14px 34px rgba(10,69,39,.07);
   }
   .leaf-card.featured{
@@ -333,7 +334,7 @@
     padding:6px 11px;border-radius:999px;background:rgba(250,245,230,.8);
   }
   .featured .size-tag{background:rgba(6,53,31,.6);color:var(--gold-soft)}
-  .leaf-card h3{font-size:1.9rem;color:var(--green-950)}
+  .leaf-card h3{font-size:1.72rem;color:var(--green-950)}
   .featured h3{color:#fff}
   .leaf-card .use{font-size:1.12rem;color:var(--green-600);margin:2px 0 12px}
   .featured .use{color:var(--gold-soft)}
@@ -790,9 +791,9 @@
     <div class="wrap">
       <div class="section-head center">
         <p class="kicker">Our Leaves</p>
-        <h2>Small, Medium &amp; Large <span class="italic">banana leaves</span></h2>
+        <h2>Small, Medium, Large &amp; Circle <span class="italic">banana leaves</span></h2>
         <p>Choose the leaf that fits your serving style. Every size is fresh, robust and
-           carefully packed — and every size is also available in circle shape.</p>
+           carefully packed — and every size is also available as a circle leaf.</p>
       </div>
 
       <div class="leaf-grid">
@@ -843,6 +844,32 @@
           </ul>
           <button class="btn btn-outline-dark" type="button" data-size="Large">Get Bulk Quote — Large</button>
         </article>
+
+        <article class="leaf-card">
+          <span class="size-tag">Circle</span>
+          <div class="leaf-visual">
+            <svg class="leaf-svg" style="transform:none" width="138" height="138" viewBox="0 0 160 160" role="img" aria-label="Circle shape banana leaf illustration">
+              <defs>
+                <clipPath id="circle-leaf-clip"><circle cx="80" cy="80" r="72"/></clipPath>
+              </defs>
+              <circle cx="80" cy="80" r="72" fill="url(#leafGrad)"/>
+              <g clip-path="url(#circle-leaf-clip)" stroke="rgba(255,255,255,.45)" stroke-width="2.4" stroke-linecap="round">
+                <path d="M18 118 L118 18"/><path d="M34 134 L134 34"/><path d="M6 96 L96 6"/>
+                <path d="M58 150 L150 58"/><path d="M10 140 L140 10"/>
+              </g>
+              <path d="M28 132 C62 98 98 62 132 28" fill="none" stroke="#e7c766" stroke-width="4" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h3>Circle Leaves</h3>
+          <p class="use italic">For neat, round plating</p>
+          <p class="desc">A round-cut banana leaf for a clean, premium presentation — in Small, Medium and Large for meals, thalis and festive servings.</p>
+          <ul>
+            <li>Fresh and robust quality</li>
+            <li>Small, Medium &amp; Large circle sizes</li>
+            <li>Regular rate + ₹5 per piece in India; circle price for your city or country in the calculator</li>
+          </ul>
+          <button class="btn btn-outline-dark" type="button" data-shape="circle">Get Bulk Quote — Circle</button>
+        </article>
       </div>
     </div>
   </section>
@@ -869,7 +896,7 @@
           <li>
             <span class="ic">✓</span>
             <div><b>Circle shape available</b>
-            <p>Prefer a round leaf for your plating? Circle shape is priced higher than regular leaf — check the exact circle rate for your city or country in the price calculator below.</p></div>
+            <p>Prefer a round leaf for your plating? Circle shape banana leaf is ₹5 per piece more than the regular leaf price for your city in India — in Japan ¥10 more and in Dubai / Gulf AED 0.25 more (about ₹5). Select your city or country in the price calculator below and both the regular and circle rates are shown.</p></div>
           </li>
           <li>
             <span class="ic">✓</span>
@@ -882,7 +909,10 @@
             <p>Sustainable, eco-friendly leaves, packed for delivery in India and worldwide.</p></div>
           </li>
         </ul>
-        <a class="btn btn-green" href="#enquiry">Request Sample Photos</a>
+        <div style="display:flex;flex-wrap:wrap;gap:12px">
+          <button class="btn btn-green" type="button" data-shape="circle">Check Circle Leaf Price</button>
+          <a class="btn btn-outline-dark" href="#enquiry">Request Sample Photos</a>
+        </div>
       </div>
     </div>
   </section>
@@ -1056,13 +1086,15 @@
              your own city or country, leaf size and quantity.</p>
           <ol class="price-check-steps">
             <li><span class="num">1</span><span><b>Select your delivery city or country</b> in the price calculator just below.</span></li>
-            <li><span class="num">2</span><span><b>Choose leaf size, shape and quantity</b> — Small, Medium or Large, regular or circle shape (circle is priced higher; both rates are shown).</span></li>
+            <li><span class="num">2</span><span><b>Choose leaf size, shape and quantity</b> — Small, Medium or Large, regular leaf or circle shape banana leaf (circle is ₹5 per piece more than regular in India, ¥10 more in Japan and AED 0.25 more in Dubai / Gulf; both rates are shown for your city or country).</span></li>
             <li><span class="num">3</span><span><b>See your total instantly</b> — per-piece rate × your quantity = estimated total, with the 50% advance and 50% on delivery amounts for India orders.</span></li>
           </ol>
           <a class="btn btn-gold" href="#enquiry">Open the Price Calculator ↓</a>
           <p class="price-note">For India orders, the estimate includes GST, transport and
-             packaging for your city. Circle shape is priced higher than
-             regular leaf — the calculator shows both rates for your city or country.
+             packaging for your city. Circle shape banana leaf is ₹5 per
+             piece more than regular leaf in India (¥10 more in Japan,
+             AED 0.25 more in Dubai / Gulf) — the calculator shows both
+             rates for your city or country.
              The final total for your order is confirmed on enquiry.</p>
         </div>
 
@@ -1202,10 +1234,10 @@
             </select>
           </div>
           <div class="field">
-            <label for="f-shape">Shape <span class="hint">(circle price shown below)</span></label>
+            <label for="f-shape">Leaf shape <span class="hint">(circle = regular price + ₹5 / piece)</span></label>
             <select id="f-shape">
               <option value="regular" selected>Regular leaf</option>
-              <option value="circle">Circle shape — higher price</option>
+              <option value="circle">Circle shape banana leaf</option>
             </select>
           </div>
         </div>
@@ -1223,7 +1255,7 @@
           <p class="estimate-main" id="estimate-main"></p>
           <div class="estimate-breakdown" aria-label="Price breakdown">
             <div class="estimate-row" id="est-regular-row"><span>Regular leaf rate</span><b id="est-regular-rate"></b></div>
-            <div class="estimate-row" id="est-circle-row"><span>Circle shape rate</span><b id="est-circle-rate"></b></div>
+            <div class="estimate-row" id="est-circle-row"><span id="est-circle-label">Circle shape rate</span><b id="est-circle-rate"></b></div>
             <div class="estimate-row"><span>Quantity</span><b id="est-qty"></b></div>
             <div class="estimate-row total-row"><span>Total price</span><b id="est-total"></b></div>
           </div>
@@ -1411,7 +1443,9 @@
              quantity = total price.
              For India orders, the estimate includes GST, transport and packaging for
              your city, with the 50% advance and 50% on delivery amounts. Circle
-             shape is priced higher than regular leaf, and the calculator shows both
+             shape banana leaf is ₹5 per piece more than the regular leaf price
+             for your city in India, ¥10 more in Japan and AED 0.25 more in
+             Dubai and the Gulf (about ₹5), and the calculator shows both
              the regular and circle rates for your city or country. The final total
              is confirmed on enquiry.</p></details>
         <details><summary>How is the leaf quality?</summary>
@@ -1507,14 +1541,13 @@
 
   /* Per-piece REGULAR-leaf rates: Small / Medium / Large.
      India rates include GST, transport and packaging for that city.
-     Circle shape is priced higher than regular leaf (see CIRCLE_EXTRA
-     in estimate()): India +₹5, Japan +¥20, Dubai/Gulf +AED 1
-     per piece, for every city and country below.
-     Export regular rates were raised by 5 in each country's own
-     currency (not by a ₹5 equivalent):
-     Japan ¥130/160/190 -> ¥135/165/195 (circle ¥155/185/215),
-     Dubai/Gulf AED 3.50/4.50/5.50 -> AED 8.50/9.50/10.50
-     (circle AED 9.50/10.50/11.50). */
+     Circle shape banana leaf is added for every city and country
+     below at the regular rate for that city/country + ₹5 per piece
+     (see CIRCLE_EXTRA in estimate()): India +₹5, Japan +¥10 and
+     Dubai/Gulf +AED 0.25 (the ¥ / AED amounts are about ₹5).
+     So e.g. Mumbai Medium regular ₹10 -> circle ₹15,
+     Tokyo Medium regular ¥165 -> circle ¥175, and
+     Dubai/Gulf Medium regular AED 9.50 -> circle AED 9.75. */
   var RATES = {
     'Mumbai / Navi Mumbai': { cur: 'INR', Small: 8, Medium: 10, Large: 12 },
     'Pune': { cur: 'INR', Small: 9, Medium: 11, Large: 13 },
@@ -1589,12 +1622,13 @@
     var entry = RATES[city] || RATES['Dubai'];
     var qty = parseInt(qtyEl.value, 10);
     if (!qty || qty < 1) qty = 0;
-    /* Circle shape costs more than regular leaf in every city/country:
-       India +₹5, Japan +¥20, Dubai/Gulf +AED 1 per piece. Both
-       rates are shown in the breakdown; the total uses the shape
-       the customer selected. */
+    /* Circle shape banana leaf = regular rate for the selected
+       city/country + ₹5 per piece: India +₹5, Japan +¥10,
+       Dubai/Gulf +AED 0.25 (about ₹5). Both rates are shown in
+       the breakdown; the total uses the selected shape. */
     var isCircle = shapeEl.value === 'circle';
-    var CIRCLE_EXTRA = entry.cur === 'JPY' ? 20 : entry.cur === 'AED' ? 1 : 5;
+    var CIRCLE_EXTRA = entry.cur === 'JPY' ? 10 : entry.cur === 'AED' ? 0.25 : 5;
+    var circleExtraText = money(entry.cur, CIRCLE_EXTRA);
     var regularRate = entry[size];
     var circleRate = Array.isArray(regularRate)
       ? [regularRate[0] + CIRCLE_EXTRA, regularRate[1] + CIRCLE_EXTRA]
@@ -1628,6 +1662,7 @@
     return {
       city: city, size: size, qty: qty, perPiece: perPiece, total: total,
       regularPerPiece: regularPerPiece, circlePerPiece: circlePerPiece,
+      circleExtraText: circleExtraText,
       isCircle: isCircle,
       /* The per-kg alternative is a regular-leaf rate, so it is only
          shown when regular leaf is selected. */
@@ -1649,10 +1684,10 @@
           ' per piece × ' + commas(qty) + (qty === 1 ? ' piece' : ' pieces') + ' = ' + total
         : 'Enter how many pieces you need to see your total.',
       note: entry.gulfRate
-        ? 'Estimated price at the Gulf (Dubai) rate. Circle shape is priced higher than regular leaf — both rates are shown above. Final total is confirmed on enquiry for your exact city.'
+        ? 'Estimated price at the Gulf (Dubai) rate. Circle shape banana leaf is ' + circleExtraText + ' per piece more than regular leaf for this city — both rates are shown above. Final total is confirmed on enquiry for your exact city.'
         : isExport
-        ? 'Estimated price. Circle shape is priced higher than regular leaf — both rates are shown above. Final total is confirmed on enquiry.'
-        : 'India prices include GST, transport and packaging. Circle shape is priced higher than regular leaf — both rates are shown above. Final total is confirmed on enquiry depending on exact delivery place and quantity.'
+        ? 'Estimated price. Circle shape banana leaf is ' + circleExtraText + ' per piece more than regular leaf for this city/country — both rates are shown above. Final total is confirmed on enquiry.'
+        : 'India prices include GST, transport and packaging. Circle shape banana leaf is ₹5 per piece more than regular leaf for this city — both rates are shown above. Final total is confirmed on enquiry depending on exact delivery place and quantity.'
     };
   }
 
@@ -1670,7 +1705,7 @@
     lines.push('Shape: ' + (shapeEl.value === 'circle' ? 'Circle shape' : 'Regular leaf'));
     if (est.qty) lines.push('Quantity: ' + commas(est.qty) + (est.qty === 1 ? ' piece' : ' pieces'));
     lines.push('Regular leaf rate: ' + est.regularPerPiece + ' per piece');
-    lines.push('Circle shape rate: ' + est.circlePerPiece + ' per piece');
+    lines.push('Circle shape rate: ' + est.circlePerPiece + ' per piece (regular + ' + est.circleExtraText + ')');
     lines.push('Selected rate: ' + est.perPiece + ' per piece' + (est.perKg ? ' (' + est.perKg + ')' : ''));
     if (est.qty) lines.push('Estimated total: ' + est.total);
     if (est.isExport) {
@@ -2038,6 +2073,8 @@
     var estTotal = document.getElementById('est-total');
     if (estRegularRate) estRegularRate.textContent = est.regularPerPiece + ' / piece';
     if (estCircleRate) estCircleRate.textContent = est.circlePerPiece + ' / piece';
+    var estCircleLabel = document.getElementById('est-circle-label');
+    if (estCircleLabel) estCircleLabel.textContent = 'Circle shape rate (regular + ' + est.circleExtraText + ')';
     if (estRegularRow) estRegularRow.classList.toggle('is-selected', !est.isCircle);
     if (estCircleRow) estCircleRow.classList.toggle('is-selected', est.isCircle);
     if (estQty) estQty.textContent = est.qty ? commas(est.qty) + (est.qty === 1 ? ' piece' : ' pieces') : '—';
@@ -2086,6 +2123,14 @@
     });
   });
   render();
+
+  document.querySelectorAll('[data-shape]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      shapeEl.value = btn.getAttribute('data-shape');
+      render();
+      document.getElementById('enquiry').scrollIntoView({ behavior: 'smooth' });
+    });
+  });
 
   document.querySelectorAll('[data-size]').forEach(function (btn) {
     btn.addEventListener('click', function () {
