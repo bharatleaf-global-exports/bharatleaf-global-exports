@@ -118,7 +118,7 @@
           "name": "How do I check the price for my city, Japan or Dubai?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Prices depend on your delivery city or country, leaf size and quantity, so use the price calculator on this page to check yours: select your city or country (including Japan and Dubai), leaf size, shape and how many pieces you need, and the calculator will show your per-piece rate × your quantity = total price. For India orders, the estimate includes GST, transport and packaging for your city, with the 50% advance and 50% on delivery amounts. Circle shape banana leaf is ₹5 per piece more than the regular leaf price for your city in India, ¥10 more in Japan and AED 0.25 more in Dubai and the Gulf (about ₹5), and the calculator shows both the regular and circle rates for your city or country. The final total is confirmed on enquiry."
+            "text": "Prices depend on your delivery city or country, leaf size and quantity, so use the price calculator on this page to check yours: select your city or country (including Japan and Dubai), leaf size, shape and how many pieces you need, and the calculator will show your per-piece rate × your quantity = total price. For India orders, the estimate includes GST, transport and packaging for your city, with the 50% advance and 50% on delivery amounts. Circle shape banana leaf is ₹5 per piece more than the regular leaf price for your city in India, ¥10 more in Japan and AED 0.25 more in Dubai and the Gulf, SAR 0.25 more in Dammam (about ₹5), and the calculator shows both the regular and circle rates for your city or country. The final total is confirmed on enquiry."
           }
         },
         {
@@ -896,7 +896,7 @@
           <li>
             <span class="ic">✓</span>
             <div><b>Circle shape available</b>
-            <p>Prefer a round leaf for your plating? Circle shape banana leaf is ₹5 per piece more than the regular leaf price for your city in India — in Japan ¥10 more and in Dubai / Gulf AED 0.25 more (about ₹5). Select your city or country in the price calculator below and both the regular and circle rates are shown.</p></div>
+            <p>Prefer a round leaf for your plating? Circle shape banana leaf is ₹5 per piece more than the regular leaf price for your city in India — in Japan ¥10 more and in Dubai / Gulf AED 0.25 more, in Dammam SAR 0.25 more (about ₹5). Select your city or country in the price calculator below and both the regular and circle rates are shown.</p></div>
           </li>
           <li>
             <span class="ic">✓</span>
@@ -1086,14 +1086,14 @@
              your own city or country, leaf size and quantity.</p>
           <ol class="price-check-steps">
             <li><span class="num">1</span><span><b>Select your delivery city or country</b> in the price calculator just below.</span></li>
-            <li><span class="num">2</span><span><b>Choose leaf size and quantity</b> — in the Leaf size list: Small, Medium, Large, Circle Small, Circle Medium or Circle Large (circle is ₹5 per piece more than regular in India, ¥10 more in Japan and AED 0.25 more in Dubai / Gulf; both rates are shown for your city or country).</span></li>
+            <li><span class="num">2</span><span><b>Choose leaf size and quantity</b> — in the Leaf size list: Small, Medium, Large, Circle Small, Circle Medium or Circle Large (circle is ₹5 per piece more than regular in India, ¥10 more in Japan and AED 0.25 more in Dubai / Gulf (SAR 0.25 in Dammam); both rates are shown for your city or country).</span></li>
             <li><span class="num">3</span><span><b>See your total instantly</b> — per-piece rate × your quantity = estimated total, with the 50% advance and 50% on delivery amounts for India orders.</span></li>
           </ol>
           <a class="btn btn-gold" href="#enquiry">Open the Price Calculator ↓</a>
           <p class="price-note">For India orders, the estimate includes GST, transport and
              packaging for your city. Circle shape banana leaf is ₹5 per
              piece more than regular leaf in India (¥10 more in Japan,
-             AED 0.25 more in Dubai / Gulf) — the calculator shows both
+             AED 0.25 more in Dubai / Gulf, SAR 0.25 in Dammam) — the calculator shows both
              rates for your city or country.
              The final total for your order is confirmed on enquiry.</p>
         </div>
@@ -1439,7 +1439,7 @@
              your city, with the 50% advance and 50% on delivery amounts. Circle
              shape banana leaf is ₹5 per piece more than the regular leaf price
              for your city in India, ¥10 more in Japan and AED 0.25 more in
-             Dubai and the Gulf (about ₹5), and the calculator shows both
+             Dubai and the Gulf, SAR 0.25 more in Dammam (about ₹5), and the calculator shows both
              the regular and circle rates for your city or country. The final total
              is confirmed on enquiry.</p></details>
         <details><summary>How is the leaf quality?</summary>
@@ -1537,7 +1537,7 @@
      Circle shape banana leaf is added for every city and country
      below at the regular rate for that city/country + ₹5 per piece
      (see CIRCLE_EXTRA in estimate()): India +₹5, Japan +¥10 and
-     Dubai/Gulf +AED 0.25 (the ¥ / AED amounts are about ₹5).
+     Dubai/Gulf +AED 0.25, Dammam +SAR 0.25 (about ₹5).
      So e.g. Mumbai Medium regular ₹10 -> circle ₹15,
      Tokyo Medium regular ¥165 -> circle ¥175, and
      Dubai/Gulf Medium regular AED 9.50 -> circle AED 9.75. */
@@ -1581,10 +1581,13 @@
        (Dubai) rates above, so selecting any country and changing the
        quantity always shows a per-piece rate and a total price.
        The estimate note below the price says the final total is
-       confirmed on enquiry. */
+       confirmed on enquiry. Dammam is the exception, priced in SAR
+       below. */
     'Adliya, Bahrain': { cur: 'AED', Small: 8.50, Medium: 9.50, Large: 10.50, perKg: 'or AED 13 per kg', gulfRate: true },
     'Bahrain': { cur: 'AED', Small: 8.50, Medium: 9.50, Large: 10.50, perKg: 'or AED 13 per kg', gulfRate: true },
-    'Dammam, Saudi Arabia': { cur: 'AED', Small: 8.50, Medium: 9.50, Large: 10.50, perKg: 'or AED 13 per kg', gulfRate: true },
+    /* Dammam is priced in Saudi riyals (SAR), 1.50 per piece below
+       the other Gulf rates above: SAR 7 / 8 / 9. */
+    'Dammam, Saudi Arabia': { cur: 'SAR', Small: 7, Medium: 8, Large: 9, perKg: 'or SAR 11.50 per kg' },
     'Riyadh, Saudi Arabia': { cur: 'AED', Small: 8.50, Medium: 9.50, Large: 10.50, perKg: 'or AED 13 per kg', gulfRate: true },
     'Muscat, Oman': { cur: 'AED', Small: 8.50, Medium: 9.50, Large: 10.50, perKg: 'or AED 13 per kg', gulfRate: true },
     'Mangaf, Kuwait': { cur: 'AED', Small: 8.50, Medium: 9.50, Large: 10.50, perKg: 'or AED 13 per kg', gulfRate: true },
@@ -1597,8 +1600,8 @@
   }
 
   function money(cur, amount) {
-    if (cur === 'AED') {
-      return 'AED ' + amount.toLocaleString('en-US', {
+    if (cur === 'AED' || cur === 'SAR') {
+      return cur + ' ' + amount.toLocaleString('en-US', {
         minimumFractionDigits: 2, maximumFractionDigits: 2
       });
     }
@@ -1617,14 +1620,14 @@
     if (!qty || qty < 1) qty = 0;
     /* Circle shape banana leaf = regular rate for the selected
        city/country + ₹5 per piece: India +₹5, Japan +¥10,
-       Dubai/Gulf +AED 0.25 (about ₹5). Both rates are shown in
+       Dubai/Gulf +AED 0.25, Dammam +SAR 0.25 (about ₹5). Both rates are shown in
        the breakdown; the total uses the selected shape. */
     /* Circle is an option in the Leaf size dropdown itself
        (Circle Small / Circle Medium / Circle Large), so the
        shape and the base size both come from that one value. */
     var isCircle = size.indexOf('Circle ') === 0;
     var baseSize = isCircle ? size.slice('Circle '.length) : size;
-    var CIRCLE_EXTRA = entry.cur === 'JPY' ? 10 : entry.cur === 'AED' ? 0.25 : 5;
+    var CIRCLE_EXTRA = entry.cur === 'JPY' ? 10 : (entry.cur === 'AED' || entry.cur === 'SAR') ? 0.25 : 5;
     var circleExtraText = money(entry.cur, CIRCLE_EXTRA);
     var regularRate = entry[baseSize];
     var circleRate = Array.isArray(regularRate)
