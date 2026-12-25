@@ -1086,7 +1086,7 @@
              your own city or country, leaf size and quantity.</p>
           <ol class="price-check-steps">
             <li><span class="num">1</span><span><b>Select your delivery city or country</b> in the price calculator just below.</span></li>
-            <li><span class="num">2</span><span><b>Choose leaf size, shape and quantity</b> — Small, Medium or Large, regular leaf or circle shape banana leaf (circle is ₹5 per piece more than regular in India, ¥10 more in Japan and AED 0.25 more in Dubai / Gulf; both rates are shown for your city or country).</span></li>
+            <li><span class="num">2</span><span><b>Choose leaf size and quantity</b> — in the Leaf size list: Small, Medium, Large, Circle Small, Circle Medium or Circle Large (circle is ₹5 per piece more than regular in India, ¥10 more in Japan and AED 0.25 more in Dubai / Gulf; both rates are shown for your city or country).</span></li>
             <li><span class="num">3</span><span><b>See your total instantly</b> — per-piece rate × your quantity = estimated total, with the 50% advance and 50% on delivery amounts for India orders.</span></li>
           </ol>
           <a class="btn btn-gold" href="#enquiry">Open the Price Calculator ↓</a>
@@ -1142,7 +1142,7 @@
         <p class="kicker">Price Calculator &amp; Enquiry</p>
         <h2 style="font-size:clamp(2rem,4.4vw,2.8rem);color:var(--green-950)">Check your price — <span class="italic">how many leaves, how much total</span></h2>
         <p style="color:var(--muted);font-size:1.03rem;margin:16px 0 0">
-          Select your delivery city &amp; country, leaf size, shape and
+          Select your delivery city &amp; country, leaf size (Small, Medium, Large or Circle) and
           <b>how many pieces you need</b> — your price shows instantly in the
           calculator: <b>per-piece rate × your quantity = total price</b>,
           with the 50% advance and 50% on delivery amounts for India orders.
@@ -1224,22 +1224,16 @@
             <input id="f-city-exact" type="text" placeholder="e.g. Andheri, Mumbai" autocomplete="address-level2" />
           </div>
         </div>
-        <div class="two">
-          <div class="field">
-            <label for="f-size">Leaf size</label>
-            <select id="f-size">
-              <option value="Small">Small</option>
-              <option value="Medium" selected>Medium</option>
-              <option value="Large">Large</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="f-shape">Leaf shape <span class="hint">(circle = regular price + ₹5 / piece)</span></label>
-            <select id="f-shape">
-              <option value="regular" selected>Regular leaf</option>
-              <option value="circle">Circle shape banana leaf</option>
-            </select>
-          </div>
+        <div class="field">
+          <label for="f-size">Leaf size <span class="hint">(Small, Medium, Large &amp; Circle — circle = regular price + ₹5 / piece)</span></label>
+          <select id="f-size">
+            <option value="Small">Small</option>
+            <option value="Medium" selected>Medium</option>
+            <option value="Large">Large</option>
+            <option value="Circle Small">Circle Small</option>
+            <option value="Circle Medium">Circle Medium</option>
+            <option value="Circle Large">Circle Large</option>
+          </select>
         </div>
         <div class="field">
           <label for="f-qty">How many leaves do you need? (pieces)</label>
@@ -1527,7 +1521,6 @@
   var cityEl = document.getElementById('f-city');
   var cityExactEl = document.getElementById('f-city-exact');
   var sizeEl = document.getElementById('f-size');
-  var shapeEl = document.getElementById('f-shape');
   var qtyEl = document.getElementById('f-qty');
   var estimateMain = document.getElementById('estimate-main');
   var estimateAlt = document.getElementById('estimate-alt');
@@ -1626,10 +1619,14 @@
        city/country + ₹5 per piece: India +₹5, Japan +¥10,
        Dubai/Gulf +AED 0.25 (about ₹5). Both rates are shown in
        the breakdown; the total uses the selected shape. */
-    var isCircle = shapeEl.value === 'circle';
+    /* Circle is an option in the Leaf size dropdown itself
+       (Circle Small / Circle Medium / Circle Large), so the
+       shape and the base size both come from that one value. */
+    var isCircle = size.indexOf('Circle ') === 0;
+    var baseSize = isCircle ? size.slice('Circle '.length) : size;
     var CIRCLE_EXTRA = entry.cur === 'JPY' ? 10 : entry.cur === 'AED' ? 0.25 : 5;
     var circleExtraText = money(entry.cur, CIRCLE_EXTRA);
-    var regularRate = entry[size];
+    var regularRate = entry[baseSize];
     var circleRate = Array.isArray(regularRate)
       ? [regularRate[0] + CIRCLE_EXTRA, regularRate[1] + CIRCLE_EXTRA]
       : regularRate + CIRCLE_EXTRA;
@@ -1647,7 +1644,7 @@
     var total = isRange
       ? money(entry.cur, rate[0] * qty) + '–' + money(entry.cur, rate[1] * qty)
       : money(entry.cur, rate * qty);
-    var shapeWord = isCircle ? ' circle-shape' : '';
+    var shapeWord = isCircle ? ' shape' : '';
     var isExport = entry.cur !== 'INR';
     /* 50% advance / 50% on delivery split for India orders.
        Advance rounds up and balance rounds down so the two halves
@@ -1702,7 +1699,7 @@
     lines.push('Delivery city / country: ' + cityEl.value);
     if (cityExactEl.value.trim()) lines.push('Exact city / area: ' + cityExactEl.value.trim());
     lines.push('Leaf size: ' + sizeEl.value);
-    lines.push('Shape: ' + (shapeEl.value === 'circle' ? 'Circle shape' : 'Regular leaf'));
+    lines.push('Shape: ' + (est.isCircle ? 'Circle shape' : 'Regular leaf'));
     if (est.qty) lines.push('Quantity: ' + commas(est.qty) + (est.qty === 1 ? ' piece' : ' pieces'));
     lines.push('Regular leaf rate: ' + est.regularPerPiece + ' per piece');
     lines.push('Circle shape rate: ' + est.circlePerPiece + ' per piece (regular + ' + est.circleExtraText + ')');
@@ -1802,8 +1799,7 @@
       .replace(/[^A-Za-z0-9 ]+/g, ' ')
       .replace(/\s+/g, ' ')
       .trim();
-    var detail = (est.qty ? est.qty + ' ' : '') + est.size +
-      (shapeEl.value === 'circle' ? ' circle' : '') + ' advance';
+    var detail = (est.qty ? est.qty + ' ' : '') + est.size + ' advance';
     if (!hotel) return 'Bharatleaf - ' + detail;
     var maxHotel = 50 - detail.length - 3;
     if (hotel.length > maxHotel) {
@@ -2091,7 +2087,7 @@
     copyNote.classList.remove('copied');
   }
 
-  [nameEl, cityEl, cityExactEl, sizeEl, shapeEl, qtyEl].forEach(function (el) {
+  [nameEl, cityEl, cityExactEl, sizeEl, qtyEl].forEach(function (el) {
     el.addEventListener('input', render);
     el.addEventListener('change', render);
   });
@@ -2126,7 +2122,11 @@
 
   document.querySelectorAll('[data-shape]').forEach(function (btn) {
     btn.addEventListener('click', function () {
-      shapeEl.value = btn.getAttribute('data-shape');
+      /* Keep the size already chosen, as its Circle option in the
+         Leaf size dropdown (Medium -> Circle Medium). */
+      if (sizeEl.value.indexOf('Circle ') !== 0) {
+        sizeEl.value = 'Circle ' + sizeEl.value;
+      }
       render();
       document.getElementById('enquiry').scrollIntoView({ behavior: 'smooth' });
     });
