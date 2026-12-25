@@ -1538,16 +1538,19 @@
     'Ajman (UAE)': { cur: 'AED', Small: 3.50, Medium: 4.50, Large: 5.50, perKg: 'or AED 8 per kg' },
     'Abu Dhabi (UAE)': { cur: 'AED', Small: 3.50, Medium: 4.50, Large: 5.50, perKg: 'or AED 8 per kg' },
     'Karama, Dubai (UAE)': { cur: 'AED', Small: 3.50, Medium: 4.50, Large: 5.50, perKg: 'or AED 8 per kg' },
-    /* No rate is set for these calculator destinations yet, so the
-       form shows rate on enquiry instead of an invented price. */
-    'Adliya, Bahrain': { enquiryOnly: true },
-    'Bahrain': { enquiryOnly: true },
-    'Dammam, Saudi Arabia': { enquiryOnly: true },
-    'Riyadh, Saudi Arabia': { enquiryOnly: true },
-    'Muscat, Oman': { enquiryOnly: true },
-    'Mangaf, Kuwait': { enquiryOnly: true },
-    'Kuwait': { enquiryOnly: true },
-    'Doha, Qatar': { enquiryOnly: true }
+    /* Other Gulf destinations in the calculator use the same Gulf
+       (Dubai) rates above, so selecting any country and changing the
+       quantity always shows a per-piece rate and a total price.
+       The estimate note below the price says the final total is
+       confirmed on enquiry. */
+    'Adliya, Bahrain': { cur: 'AED', Small: 3.50, Medium: 4.50, Large: 5.50, perKg: 'or AED 8 per kg', gulfRate: true },
+    'Bahrain': { cur: 'AED', Small: 3.50, Medium: 4.50, Large: 5.50, perKg: 'or AED 8 per kg', gulfRate: true },
+    'Dammam, Saudi Arabia': { cur: 'AED', Small: 3.50, Medium: 4.50, Large: 5.50, perKg: 'or AED 8 per kg', gulfRate: true },
+    'Riyadh, Saudi Arabia': { cur: 'AED', Small: 3.50, Medium: 4.50, Large: 5.50, perKg: 'or AED 8 per kg', gulfRate: true },
+    'Muscat, Oman': { cur: 'AED', Small: 3.50, Medium: 4.50, Large: 5.50, perKg: 'or AED 8 per kg', gulfRate: true },
+    'Mangaf, Kuwait': { cur: 'AED', Small: 3.50, Medium: 4.50, Large: 5.50, perKg: 'or AED 8 per kg', gulfRate: true },
+    'Kuwait': { cur: 'AED', Small: 3.50, Medium: 4.50, Large: 5.50, perKg: 'or AED 8 per kg', gulfRate: true },
+    'Doha, Qatar': { cur: 'AED', Small: 3.50, Medium: 4.50, Large: 5.50, perKg: 'or AED 8 per kg', gulfRate: true }
   };
 
   function commas(n) {
@@ -1567,23 +1570,12 @@
   function estimate() {
     var city = cityEl.value;
     var size = sizeEl.value;
-    var entry = RATES[city];
+    /* Every destination in the dropdown has a rate above; the Dubai
+       fallback only guards against a value with no rate entry, so the
+       price box can never come up blank. */
+    var entry = RATES[city] || RATES['Dubai'];
     var qty = parseInt(qtyEl.value, 10);
     if (!qty || qty < 1) qty = 0;
-    var shapeWordEarly = shapeEl.value === 'circle' ? ' circle-shape' : '';
-    if (entry.enquiryOnly) {
-      return {
-        city: city, size: size, qty: qty,
-        perPiece: 'Rate on enquiry', total: 'Rate on enquiry',
-        perKg: '', isExport: true, isRange: false, enquiryOnly: true,
-        advanceAmount: null, advance: '', balance: '',
-        payLine: 'Payment: bank transfer — payment schedule confirmed on enquiry, before dispatch.',
-        main: size + shapeWordEarly + ' leaf in ' + city +
-          (qty ? ' × ' + commas(qty) + (qty === 1 ? ' piece' : ' pieces') : '') +
-          ': rate on enquiry. Send your hotel name, city, leaf size and quantity on WhatsApp below and we will confirm your rate.',
-        note: 'No rate is shown for this destination yet — your rate is confirmed on enquiry for your city, leaf size and quantity. Same rate for regular leaf and circle shape.'
-      };
-    }
     var rate = entry[size];
     var isRange = Array.isArray(rate);
     var perPiece = isRange
@@ -1607,7 +1599,7 @@
     var balance = splitRange(function (t) { return Math.floor(t / 2); });
     return {
       city: city, size: size, qty: qty, perPiece: perPiece, total: total,
-      perKg: entry.perKg || '', isExport: isExport, isRange: isRange, enquiryOnly: false,
+      perKg: entry.perKg || '', isExport: isExport, isRange: isRange,
       /* Exact advance in rupees for the UPI payment link; null when the
          rate is a range (Other city in India), for export orders, or
          when no quantity is entered — then no amount is pre-filled. */
@@ -1623,7 +1615,9 @@
         ? size + shapeWord + ' leaf in ' + city + ': ' + perPiece +
           ' per piece × ' + commas(qty) + (qty === 1 ? ' piece' : ' pieces') + ' = ' + total
         : 'Enter how many pieces you need to see your total.',
-      note: isExport
+      note: entry.gulfRate
+        ? 'Estimated price at the Gulf (Dubai) rate. Same rate for regular leaf and circle shape. Final total is confirmed on enquiry for your exact city.'
+        : isExport
         ? 'Estimated price. Same rate for regular leaf and circle shape. Final total is confirmed on enquiry.'
         : 'India prices include GST, transport and packaging. Same rate for regular leaf and circle shape. Final total is confirmed on enquiry depending on exact delivery place and quantity.'
     };
@@ -1642,12 +1636,8 @@
     lines.push('Leaf size: ' + sizeEl.value);
     lines.push('Shape: ' + (shapeEl.value === 'circle' ? 'Circle shape' : 'Regular leaf'));
     if (est.qty) lines.push('Quantity: ' + commas(est.qty) + (est.qty === 1 ? ' piece' : ' pieces'));
-    if (est.enquiryOnly) {
-      lines.push('Rate: on enquiry — please confirm the rate for my hotel, city, leaf size and quantity above.');
-    } else {
-      lines.push('Rate: ' + est.perPiece + ' per piece' + (est.perKg ? ' (' + est.perKg + ')' : ''));
-      if (est.qty) lines.push('Estimated total: ' + est.total);
-    }
+    lines.push('Rate: ' + est.perPiece + ' per piece' + (est.perKg ? ' (' + est.perKg + ')' : ''));
+    if (est.qty) lines.push('Estimated total: ' + est.total);
     if (est.isExport) {
       lines.push('Payment: bank transfer — please confirm the payment schedule.');
     } else if (est.qty) {
@@ -2008,9 +1998,9 @@
     var estRate = document.getElementById('est-rate');
     var estQty = document.getElementById('est-qty');
     var estTotal = document.getElementById('est-total');
-    if (estRate) estRate.textContent = est.enquiryOnly ? 'Rate on enquiry' : est.perPiece + ' / piece';
+    if (estRate) estRate.textContent = est.perPiece + ' / piece';
     if (estQty) estQty.textContent = est.qty ? commas(est.qty) + (est.qty === 1 ? ' piece' : ' pieces') : '—';
-    if (estTotal) estTotal.textContent = est.enquiryOnly ? 'Rate on enquiry' : (est.qty ? est.total : '—');
+    if (estTotal) estTotal.textContent = est.qty ? est.total : '—';
     estimateAlt.textContent = est.perKg;
     estimatePay.textContent = est.payLine;
     estimateNote.textContent = est.note;
